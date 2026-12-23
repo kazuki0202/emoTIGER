@@ -1,0 +1,147 @@
+"""Offline integration tests. No model downloads or external services."""
+
+import json
+import math
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+import torch
+
+from script.common import config, digest, records
+from script.evaluation import query, score
+from script.experiment import execute
+from script.history import Split, prepare
+from script.models.p5 import P5Recommender, P5Tokens
+from script.models.tiger import SemanticCatalog
+from script.semantic_ids import assign, quantize
+
+
+class Fixture(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "id_information.csv").write_text("id\nD\nC\nB\nA\n", encoding="utf-8")
+        # Interleaved users, out-of-order rows, repeated plays, equal timestamps,
+        # a 30-minute gap and sessions spanning each of the two UTC cutoffs.
+        (self.root / "listening_history.csv").write_text(
+            "user,song,timestamp\n"
+            "old,B,2019-01-31 23:59\n"
+            "new,C,2019-03-01 00:01\n"
+            "old,A,2019-01-31 23:10\n"
+            "old,A,2019-01-31 23:34\n"
+            "old,C,2019-01-31 23:59\n"
+            "old,D,2019-02-01 00:00\n"
+            "old,B,2019-02-01 00:01\n"
+            "old,B,2019-02-01 00:31\n"
+            "old,A,2019-02-28 23:59\n"
+            "old,B,2019-03-01 00:00\n"
+            "old,C,2019-03-01 00:01\n"
+            "old,D,2019-03-01 00:02\n"
+            "new,D,2019-03-01 00:00\n"
+            "new,B,2019-03-01 00:02\n"
+            "other,D,2019-01-01 10:00\n"
+            "other,C,2019-01-01 10:01\n"
+            "other,B,2019-01-01 10:02\n", encoding="utf-8",
+        )
+        path = self.root / "split.npz"
+        self.report = prepare(self.root, path)
+        self.split = Split.load(path)
+        ids = self.root / "ids.jsonl"
+        ids.write_text("".join(json.dumps({"track_id": t, "codes": [i // 2, i % 2]}) + "\n"
+                               for i, t in enumerate("ABCD")), encoding="utf-8")
+        self.data = self.split, SemanticCatalog.load(ids), {"split": digest(path), "ids": digest(ids)}
+
+
+class HistoryTest(Fixture):
+    def test_boundaries_ties_and_repeats(self):
+        s = self.split
+        self.assertEqual(self.report["collapsed_events"], 16)
+        self.assertEqual(s.targets("train", 5).tolist(), [1, 2, 14, 15])
+        self.assertEqual(s.history(1), [1])
+        self.assertEqual(s.history(2), [1])
+        self.assertEqual(s.history(5), [])
+        self.assertEqual(s.targets("validation").tolist(), [3])
+        self.assertEqual(s.history(3), [1, 2, 3])
+        self.assertEqual(s.targets("test").tolist(), [7, 11])
+        self.assertEqual(s.history(7), [1])
+        self.assertEqual(s.targets("test", 2).tolist(), [8, 12])
+        self.assertEqual(s.history(8), [1, 2])
+        self.assertEqual(s.history(12), [4, 3])
+        self.assertFalse(len(s.targets("test", 4)))
+        s.settings["max_history"] = 2
+        self.assertEqual(s.history(3), [2, 3])
+
+    def test_metrics_and_query_alignment(self):
+        s = self.split
+        pos = s.targets("test")
+        predictions = [{**query(s, p), "recommendations": ["B", "C"]} for p in pos]
+        metrics = score(s, pos, predictions, [1, 2])
+        self.assertEqual(metrics["Recall@1"], 0.5)
+        self.assertEqual(metrics["Recall@2"], 1.0)
+        self.assertAlmostEqual(metrics["NDCG@2"], (1 + 1 / math.log2(3)) / 2)
+        self.assertEqual(metrics["user_groups"]["new"]["users"], 1)
+        with self.assertRaises(ValueError):
+            score(s, pos, reversed(predictions), [1, 2])
+        predictions[0]["recommendations"] = ["A", "A"]
+        with self.assertRaises(ValueError):
+            score(s, pos, predictions, [1, 2])
+
+    def test_collision_ordinal(self):
+        vectors = np.array([[1, 0], [1, 0], [0, 1], [0, 1]], dtype=np.float32)
+        opts = dict(codebook_size=2, levels=1, batch_size=4, epochs_per_level=1, seed=42)
+        levels, codes = quantize(vectors, opts)
+        np.testing.assert_array_equal(codes, quantize(vectors, opts, levels)[1])
+        rows = list(assign("DCBA", codes))
+        self.assertEqual([r["track_id"] for r in rows], list("ABCD"))
+        self.assertEqual(len({tuple(r["codes"]) for r in rows}), 4)
+        self.assertEqual([r["codes"][-1] for r in rows], [0, 1, 0, 1])
+
+
+def tiny_p5(model_name, revision, item_count):
+    from transformers import T5Config, T5ForConditionalGeneration
+
+    cfg = T5Config(vocab_size=32, d_model=16, d_kv=8, d_ff=32, num_layers=1,
+                   num_decoder_layers=1, num_heads=2, decoder_start_token_id=0,
+                   pad_token_id=0, eos_token_id=1)
+    tokens = P5Tokens((12,), tuple(range(2, 12)), (13,), 1, 0, 0, 1, (14,), (15,), (16,))
+    return P5Recommender(T5ForConditionalGeneration(cfg), tokens, item_count)
+
+
+class TrainingTest(Fixture):
+    @classmethod
+    def setUpClass(cls):
+        torch.set_num_threads(1)
+
+    def exercise(self, method):
+        cfg = {**config("experiment"), **config(method), "epochs": 1, "device": "cpu",
+               "ks": [1, 2], "batch_size": 2, "beam_size": 4}
+        folder = self.root / method
+        result = execute("run", method, cfg, folder, self.data)
+        self.assertEqual(result["users"], 2)
+        before = digest(folder / "best.pt")
+        report = execute("evaluate", method, cfg, folder, self.data, minimum=2)
+        self.assertEqual(report["checkpoint_sha256"], before)
+        self.assertEqual([r["position"] for r in records(folder / "min2/predictions.jsonl")], [8, 12])
+        self.assertEqual(execute("train", method, cfg, folder, self.data)["epochs"], 1)
+        cfg["epochs"] = 2
+        self.assertEqual(execute("train", method, cfg, folder, self.data)["epochs"], 2)
+        with self.assertRaisesRegex(ValueError, "Different split"):
+            execute("train", method, {**cfg, "seed": 100}, folder, self.data)
+
+    def test_tiger(self):
+        self.exercise("tiger")
+
+    def test_sasrec(self):
+        self.exercise("sasrec")
+
+    def test_gru4rec(self):
+        self.exercise("gru4rec")
+
+    @patch.object(P5Recommender, "from_pretrained", side_effect=tiny_p5)
+    def test_p5(self, factory):
+        self.exercise("p5")
+        factory.assert_called_once()

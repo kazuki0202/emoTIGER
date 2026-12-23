@@ -1,0 +1,5 @@
+batch_size: 32
+learning_rate: 0.0003
+beam_size: 50
+model: google-t5/t5-small
+revision: null

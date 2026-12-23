@@ -1,0 +1,12 @@
+Listen to the supplied audio and read the supplied lyrics together. Identify only the emotions present across both inputs, including any emotional contrasts between them.
+
+Do not mention genre, tempo, instruments, production, artist, title, or the analysis process.
+
+Write one plain English line of about 25 to 30 words consisting only of emotions and their intensity, coexistence, contrasts, or changes. Start directly with an emotion word or phrase; sentence fragments are allowed. Include only supported emotions, without padding to reach the word count.
+
+Do not use introductory wording such as 'The song conveys', 'The lyrics express',  'It conveys'. Do not refer to the song, music, audio, lyrics, singer, narrator, or listener in the output. Do not describe themes, events, characters, or stories. Return only the emotion description, without headings, labels, bullets, quotation marks, or XML tags.
+
+Lyrics:
+"""
+{lyrics}
+"""

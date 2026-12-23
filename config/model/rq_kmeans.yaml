@@ -1,0 +1,5 @@
+levels: 3
+codebook_size: 64
+batch_size: 4096
+epochs_per_level: 5
+seed: 42

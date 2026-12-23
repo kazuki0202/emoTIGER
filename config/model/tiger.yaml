@@ -1,0 +1,10 @@
+batch_size: 256
+learning_rate: 0.01
+beam_size: 50
+architecture:
+  d_model: 128
+  nhead: 4
+  num_encoder_layers: 4
+  num_decoder_layers: 4
+  dim_feedforward: 1024
+  dropout: 0.1

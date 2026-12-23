@@ -1,0 +1,112 @@
+"""Experiment settings, provenance and model dispatch."""
+
+import warnings
+
+import torch
+
+from .common import PROMPTS, RAW, RECOMMENDATIONS, digest
+from .evaluation import test_model
+from .history import Split, prepare
+from .models.tiger import SemanticCatalog
+from .training import train
+
+
+def _device(device: str, method: str) -> torch.device:
+    if device != "auto":
+        return torch.device(device)
+    if not torch.cuda.is_available():
+        return torch.device("cpu")
+    if method == "gru4rec" and torch.version.cuda and torch.backends.cudnn.enabled and any(
+        torch.cuda.get_device_capability(index) < (7, 5) for index in range(torch.cuda.device_count())
+    ):
+        try:
+            # PyTorch may raise on the first query and return its cached version on later calls.
+            incompatible = (torch.backends.cudnn.version() or 0) >= 91100
+        except RuntimeError as error:
+            if "is not compatible with devices with SM < 7.5" not in str(error):
+                raise
+            incompatible = True
+        if incompatible:
+            warnings.warn(
+                "GRU4Rec is using CPU because a visible CUDA device has SM < 7.5, which cuDNN 9.11+ "
+                "does not support. To use CUDA, expose only compatible GPUs via CUDA_VISIBLE_DEVICES.",
+                stacklevel=2,
+            )
+            return torch.device("cpu")
+    return torch.device("cuda")
+
+
+def load_data(plan):
+    path = plan.id_file
+    if not path.is_file():
+        raise ValueError(f"Missing Semantic IDs at {path}. Run ids with the same config and catalogue.")
+    cfg = plan.sections["experiment"]
+    if not plan.split_path.exists():
+        prepare(path=plan.split_path, cfg=cfg)
+    split = Split.load(plan.split_path, cfg=cfg)
+    for filename, key in (("listening_history.csv", "history_sha256"),
+                          ("id_information.csv", "catalogue_sha256")):
+        if digest(RAW / filename) != split.settings[key]:
+            raise ValueError(f"{filename} changed. Run prepare with the same config.")
+    catalog = SemanticCatalog.load(path)
+    if set(split.tracks.tolist()) != catalog.track_to_codes.keys():
+        raise ValueError("Semantic IDs must cover exactly the tracks in the shared split")
+    inputs = {"split_sha256": digest(plan.split_path), "semantic_ids_sha256": digest(path)}
+    return split, catalog, inputs
+
+
+def execute(command, method, cfg, folder, data, minimum=1):
+    split, catalog, inputs = data
+    if not cfg["ks"] or min(cfg["ks"]) < 1 or cfg.get("beam_size", max(cfg["ks"])) < max(cfg["ks"]):
+        raise ValueError("Use positive cutoffs and a beam at least as wide as the largest cutoff")
+    if cfg["batch_size"] < 1 or cfg.get("negatives", 1) < 1:
+        raise ValueError("Batch size and negative count must be positive")
+    adjustable = {"epochs", "patience", "device", "ks", "beam_size"}
+    identity = {"method": method, **inputs,
+                "training": {key: value for key, value in cfg.items() if key not in adjustable}}
+    if method == "p5":
+        identity["prompts"] = {p.name: digest(p) for p in PROMPTS.glob("p5_*.txt")}
+    args = (folder, identity, method, cfg, split, catalog, _device(cfg["device"], method))
+    if command in ("run", "train"):
+        report = train(*args)
+        if command == "train":
+            return report
+    return test_model(*args, minimum=minimum, predict_only=command == "predict")
+
+
+def run(command, plan):
+    data = load_data(plan)
+    split, catalog, inputs = data
+    base = RECOMMENDATIONS / plan.name
+    if plan.custom_ids:
+        base = base / "custom" / inputs["semantic_ids_sha256"][:16]
+    else:
+        base = base / plan.source / plan.backend
+    counts = {str(n): len(split.targets("test", n)) for n in plan.minimums}
+    if command == "check":
+        return {"config": plan.snapshot(), "semantic_ids": str(plan.id_file),
+                "semantic_ids_sha256": inputs["semantic_ids_sha256"],
+                "split": str(plan.split_path), "output": str(base),
+                "tracks": len(catalog.track_to_codes), "levels": catalog.level_sizes,
+                "users": len(split.users), "train": len(split.targets("train")),
+                "validation": len(split.targets("validation")),
+                "test": next(iter(counts.values())) if len(counts) == 1 else counts}
+    if command != "train" and not all(counts.values()):
+        raise ValueError(f"No eligible test users for one or more history lengths: {counts}")
+    results = {}
+    for method in plan.methods:
+        folder = base / method
+        cfg = plan.model_config(method)
+        print(f"{method}  {folder}", flush=True)
+        if command in ("run", "train"):
+            report = execute("train", method, cfg, folder, data)
+            plan.save(folder, method)
+            if command == "train":
+                results[method] = report
+                continue
+        for minimum in plan.minimums:
+            label = method if len(plan.minimums) == 1 else f"{method}/min{minimum}"
+            stage = "evaluate" if command == "run" else command
+            results[label] = execute(stage, method, cfg, folder, data, minimum)
+            plan.save(folder / f"min{minimum}", method, minimum)
+    return results

@@ -1,0 +1,107 @@
+REM Windows のコマンドプロンプト（cmd.exe）で、最初に 1 を実行し、2 以降は目的に合うブロックを選ぶ。
+REM 1. 作業場所と依存関係（インストールは初回のみ）
+cd /d "C:\Users\kazuk\lab\emoTIGER"
+python -m pip install -r requirements.txt
+
+REM 2. 共通分割と曲集合を確認。移行時に作成済み。
+python main.py check
+
+REM 既定は Qwen + FLAN-T5-XL。Gemma と Voxtral も同じ分割と候補曲で利用可能。
+python main.py check --summary gemma
+python main.py check --summary voxtral
+
+REM 2a. YAML で条件を指定する場合。下の各ブロックは個別に実行する。
+REM Gemma + FLAN-T5-XL。TIGER・SASRec を各1回学習し、先行1・5・10曲以上で評価
+python main.py check --config config\model\history10.yaml
+python main.py run -c history10
+
+REM 学習後、同じ条件から TIGER の先行5曲以上だけを再評価
+python main.py evaluate tiger -c history10 --min-history 5
+type ".\output\recommendations\history10\gemma\flant5xl\tiger\min5\evaluation.json"
+
+REM 別の実験名で Qwen に切り替える。YAML を編集せずにコマンド側で変更できる
+python main.py check -c history10 --summary qwen --name qwen10
+python main.py run -c history10 --summary qwen --name qwen10
+
+REM Semantic ID の JSONL パスを YAML で直接指定する例
+python main.py check -c custom_ids
+python main.py run -c custom_ids
+
+REM 保存された設定を読み込んで再評価する場合
+python main.py evaluate -c .\output\recommendations\history10\gemma\flant5xl\tiger\min5\config.yaml
+
+REM 3. TIGER の学習 → 最良モデルで test を予測 → Recall・NDCG を集計
+python main.py run tiger
+type ".\output\recommendations\default\qwen\flant5xl\tiger\min1\evaluation.json"
+
+REM 3a. 要約モデルを切り替えて TIGER を学習・評価する場合
+python main.py run tiger --summary gemma
+python main.py run tiger --summary voxtral
+
+REM 4. 同じ条件で4モデルを比較。完了済みの学習は再利用する。
+REM P5 の重みが手元にない場合は初回にダウンロードする。
+python main.py run all
+
+REM 4a. 比較モデルを個別に実行する場合
+python main.py run sasrec
+python main.py run gru4rec
+python main.py run p5
+
+REM 5. 学習済みモデルで、test の先行曲が5曲以上になる最初の1件を選び直す
+python main.py evaluate tiger --min-history 5
+type ".\output\recommendations\default\qwen\flant5xl\tiger\min5\evaluation.json"
+
+REM 4モデルの学習が済んでいる場合
+python main.py evaluate all --min-history 5
+
+REM 6. OpenAI の埋め込みから作った既存の Semantic ID を使う。API 呼び出しは不要。
+python main.py check --summary qwen --embedding openai
+python main.py run tiger --summary qwen --embedding openai
+
+REM 7. 各段階を別々に実行する場合。新しい実験名を付けて結果を分ける。
+python main.py train tiger --name trial2
+python main.py predict tiger --name trial2
+python main.py evaluate tiger --name trial2
+
+REM 以下は再構築・追加実験用。通常の学習では不要。
+
+REM A. 全曲の感情要約が揃っていない場合のみ。音源と歌詞があるフォルダを指定。
+REM SUMMARY_BASE_URL に自分の音声入力対応サーバーの URL を設定してから実行する。
+REM 未作成の曲の音源と歌詞を指定サーバーに送る。
+python main.py summarize ..\music4all\music4all --summary qwen
+python main.py summarize ..\music4all\music4all --summary gemma
+python main.py summarize ..\music4all\music4all --summary voxtral
+
+REM B. 感情要約 → 埋め込み → RQ-KMeans → Semantic ID
+REM 既存の埋め込みと ID を優先。FLAN-T5-XL を GPU で4ビット実行する場合のみ次をインストール。
+python -m pip install bitsandbytes
+python main.py ids --summary qwen --embedding flant5xl
+python main.py ids --summary gemma --embedding flant5xl
+python main.py ids --summary voxtral --embedding flant5xl
+
+REM OpenAI の埋め込みが不足する場合のみ OPENAI_API_KEY が必要。未処理の要約を API に送信し、料金が発生する。
+python main.py ids --summary qwen --embedding openai
+
+REM Gemma・Voxtral の OpenAI 版を新規に作る場合のみ。要約を API に送信し、料金が発生する。
+python main.py ids --summary gemma --embedding openai
+python main.py run tiger --summary gemma --embedding openai
+python main.py ids --summary voxtral --embedding openai
+python main.py run tiger --summary voxtral --embedding openai
+
+REM C. 履歴や分割設定を変更した場合。30分のセッション分割 → 連続再生集約 → 共通時刻分割
+python main.py prepare
+python main.py check
+python main.py run tiger --name new_split
+
+REM D. メタデータ由来の ID との比較。FLAN-T5-XL を使う場合
+python main.py ids metadata-flant5xl
+python main.py check --ids metadata-flant5xl
+python main.py run tiger --ids metadata-flant5xl
+
+REM OpenAI を使う場合。未処理のメタデータを API に送信し、料金が発生する。
+python main.py ids metadata-openai
+python main.py check --ids metadata-openai
+python main.py run tiger --ids metadata-openai
+
+REM E. オフラインの動作テスト
+python -m unittest discover -s tests -v

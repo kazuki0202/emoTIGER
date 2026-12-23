@@ -1,0 +1,5 @@
+models:
+  qwen: Qwen3-Omni-30B-A3B-Instruct:latest
+  gemma: google/gemma-4-12B-it
+  voxtral: mistralai/Voxtral-Small-24B-2507
+timeout_seconds: 1800

@@ -1,0 +1,6 @@
+batch_size: 256
+learning_rate: 0.001
+architecture:
+  hidden_size: 128
+  layers: 2
+  dropout: 0.1

@@ -1,0 +1,5 @@
+# プロジェクトのルートからの相対パス、または絶対パスを指定する。
+models: [tiger]
+semantic_ids: output/semantic_ids/voxtral/flant5xl/semantic_ids.jsonl
+max_history: 20
+min_history: 5

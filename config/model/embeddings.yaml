@@ -1,0 +1,9 @@
+flant5xl:
+  model_id: google/flan-t5-xl
+  max_input_tokens: 512
+  batch_size: 32
+  load_in_4bit: true
+openai:
+  model_id: text-embedding-3-small
+  max_input_tokens: 8192
+  batch_size: 128

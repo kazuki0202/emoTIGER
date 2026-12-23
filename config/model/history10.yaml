@@ -1,0 +1,21 @@
+# 既定の設定から変更する項目だけを書く。name 省略時はファイル名が実験名になる。
+models: [tiger, sasrec]
+summary: gemma
+embedding: flant5xl
+min_history: [1, 5, 10]
+
+experiment:
+  max_history: 10
+  epochs: 20
+  patience: 3
+  seed: 42
+  ks: [5, 10, 20]
+
+tiger:
+  learning_rate: 0.001
+  architecture:
+    num_encoder_layers: 2
+    num_decoder_layers: 2
+
+sasrec:
+  batch_size: 128
