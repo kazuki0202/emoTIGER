@@ -1,0 +1,57 @@
+# emoTIGER
+
+Music4All の同じ再生履歴を使い、TIGER、SASRec、GRU4Rec、P5 で次の1曲を予測します。既定の TIGER は Qwen3-Omni の感情要約を FLAN-T5-XL で埋め込んだ Semantic ID を使います。
+
+## 最初の実験
+
+Windows のコマンドプロンプト（`cmd.exe`）を開き、次のコマンドを実行します。Python 3.10 以上を使用します。
+
+```cmd
+cd /d "C:\Users\kazuk\lab\emoTIGER"
+python -m pip install -r requirements.txt
+python main.py check
+python main.py run tiger
+```
+
+要約モデルは `--summary qwen`、`--summary gemma`、`--summary voxtral` で切り替えます。埋め込みは `--embedding flant5xl`（既定）と `--embedding openai` から選べます。
+
+| 要約モデル | FLAN-T5-XL の ID | OpenAI の ID |
+| --- | --- | --- |
+| [Qwen3-Omni](output/summaries/qwen/) | 作成済み | 作成済み |
+| [Gemma 4](output/summaries/gemma/) | 作成済み | 未作成 |
+| [Voxtral](output/summaries/voxtral/) | 作成済み | 未作成 |
+
+作成済みの組み合わせはすぐに使用できます。通常の学習・評価には音源、歌詞、API キーは不要です。P5 の初回学習には事前学習済みの T5 とトークナイザーが必要です。キャッシュにない場合は初回に取得します。
+
+[コマンド.txt](コマンド.txt) に4モデルの比較、最低履歴長の変更、分割や Semantic ID の再作成方法をまとめています。[実験条件と移行内容](docs/実験条件.md) でデータ件数と評価方法を確認できます。
+
+## YAML で条件を切り替える
+
+[history10.yaml](config/model/history10.yaml) は、Gemma の要約と FLAN-T5-XL の埋め込みを使う比較例です。直近10曲を入力し、TIGER と SASRec を各1回学習します。同じ重みで、先行曲が1曲以上・5曲以上・10曲以上になる最初の次曲をそれぞれ評価します。
+
+```cmd
+python main.py check -c history10
+python main.py run -c history10
+```
+
+`-c history10` は `--config config\model\history10.yaml` の短縮形です。ファイルをコピーし、変えたい項目だけ書けます。既存の Semantic ID ファイルを直接指定する例は [custom_ids.yaml](config/model/custom_ids.yaml)、設定項目の一覧は [実験条件](docs/実験条件.md#5-yaml-の設定項目) にあります。結果と一緒に保存される `config.yaml` も再実行に使えます。
+
+## ファイルの場所
+
+| 場所 | 内容 |
+| --- | --- |
+| `config/model/` | 共通条件、4モデル、要約、埋め込み、RQ-KMeans の YAML |
+| `config/prompt/` | 感情要約と P5 のプロンプト |
+| `data/music4all/` | 再生履歴、曲情報 |
+| `output/summaries/<要約モデル>/summaries.jsonl` | 各曲の感情要約 |
+| `output/embeddings/<入力>/<埋め込み>/` | 埋め込みと曲 ID の対応表 |
+| `output/semantic_ids/<入力>/<埋め込み>/` | Semantic ID とコードブック（保存済みの場合） |
+| `data/sequences/temporal.npz` | 共通分割とセッション内の入力範囲 |
+| `script/models/` | 推薦モデルと負例サンプリング |
+| `script/` | 前処理、学習、予測、評価 |
+| `output/recommendations/<実験名>/<入力>/<埋め込み>/<モデル>/` | 学習結果と最低履歴長別の予測・指標 |
+| `old/<旧フォルダ名>/` | 元の生成ログや旧形式の ID など |
+
+入力は `qwen`、`gemma`、`voxtral` または `metadata` です。`output` には実験の入力も含まれます。学習結果だけを整理する場合は `output/recommendations` を対象にしてください。
+
+同じ学習コマンドを再実行すると、完了したエポックから再開します。別の実験を始めるときは `--name trial2` のように保存先を分けます。実験名は `--name`、YAML の `name`、指定したファイルの拡張子を除いた名前の順で決めます。どれも省略すると `default` です。
