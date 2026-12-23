@@ -1,21 +1,49 @@
 # 既定の設定から変更する項目だけを書く。name 省略時はファイル名が実験名になる。
-models: [tiger, sasrec]
-summary: gemma
-embedding: flant5xl
+models: [tiger, sasrec, P5, gru4rec]
+summary: qwen
+embedding: openai
 min_history: [1, 5, 10]
 
 experiment:
-  max_history: 10
-  epochs: 20
-  patience: 3
+  max_history: 20
+  epochs: 50
+  patience: 5
   seed: 42
   ks: [5, 10, 20]
 
 tiger:
-  learning_rate: 0.001
+  batch_size: 256
+  learning_rate: 0.01
+  beam_size: 50
   architecture:
-    num_encoder_layers: 2
-    num_decoder_layers: 2
+    d_model: 128
+    nhead: 4
+    num_encoder_layers: 4
+    num_decoder_layers: 4
+    dim_feedforward: 1024
+    dropout: 0.1
 
 sasrec:
-  batch_size: 128
+  batch_size: 256
+  learning_rate: 0.001
+  negatives: 1
+  architecture:
+    hidden_size: 128
+    layers: 2
+    heads: 4
+    dropout: 0.1
+
+P5:
+  batch_size: 32
+  learning_rate: 0.0003
+  beam_size: 50
+  model: google-t5/t5-small
+  revision: null
+
+gru4rec:
+  batch_size: 256
+  learning_rate: 0.001
+  architecture:
+    hidden_size: 128
+    layers: 2
+    dropout: 0.1
