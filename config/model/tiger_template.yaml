@@ -1,0 +1,72 @@
+# コピーしてファイル名を変えると、その名前で実験結果を保存する。
+# name: trial01  # 保存先の名前を固定するときだけ有効にする。
+models: [tiger]
+
+# 使用する Semantic ID。Qwen3-Omni の音源・歌詞の統合要約を使用。
+summary: qwen
+embedding: flant5xl
+# JSONL を直接指定する場合は上の2行を外して次の行を有効にする。
+# semantic_ids: output/semantic_ids/qwen/flant5xl/semantic_ids.jsonl
+
+# test で対象曲を選ぶための最低先行曲数。複数条件の例は [1, 5, 10]。
+# train と validation は先行1曲から。validation と test は各ユーザー最初の対象曲を1件ずつ評価。
+min_history: 1
+
+experiment:
+  # 全ユーザー共通の UTC 境界。境界ちょうどの再生は後の期間に含める。
+  validation_start: "2019-02-01T00:00:00Z"
+  test_start: "2019-03-01T00:00:00Z"
+  session_minutes: 30   # 元の履歴で区切ってから同一曲の連続再生を集約
+  max_history: 20       # 学習・検証・予測に入力する同一セッションの直近曲数の上限
+
+  seed: 42
+  device: auto          # auto / cuda / cpu
+  epochs: 200           # 学習回数の上限
+  patience: 5           # validation loss が改善しないときに待つエポック数
+  weight_decay: 0.01    # AdamW
+  clip_grad_norm: 1.0
+  ks: [5, 10, 20]       # Recall と NDCG。最大値が予測候補数になる
+
+# 旧 Music4All の TIGER 学習記録に合わせた設定。
+tiger:
+  batch_size: 256
+  learning_rate: 0.001
+  precision: fp32       # 安定性優先。auto は対応する CUDA で BF16 を使う
+  shuffle_buffer: 10000
+  max_examples: null    # 学習例を全件使用。動作確認時のみ正の整数で制限できる
+  beam_size: 50
+  architecture:
+    d_model: 128
+    nhead: 4
+    num_encoder_layers: 4
+    num_decoder_layers: 4
+    dim_feedforward: 1024
+    dropout: 0.1
+
+# 既存の要約・埋め込み・ID を再利用する。以下は生成時の設定。
+# Qwen + FLAN-T5-XL の既存 ID は3階層と重複解消用の1階層で1曲4トークン。
+# 入力上限は max_history × 4、出力は4トークンと EOS。語彙数はカタログから決まる。
+summarize:
+  models:
+    qwen: Qwen3-Omni-30B-A3B-Instruct:latest
+    gemma: google/gemma-4-12B-it
+    voxtral: mistralai/Voxtral-Small-24B-2507
+  timeout_seconds: 1800
+
+embeddings:
+  flant5xl:
+    model_id: google/flan-t5-xl
+    max_input_tokens: 512
+    batch_size: 32
+    load_in_4bit: true
+  openai:
+    model_id: text-embedding-3-small
+    max_input_tokens: 8192
+    batch_size: 128
+
+rq_kmeans:
+  levels: 3
+  codebook_size: 64
+  batch_size: 4096
+  epochs_per_level: 5
+  seed: 42

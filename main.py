@@ -71,6 +71,8 @@ def main():
         else:
             from script.experiment import run
             result = run(args.command, plan)
+    except FloatingPointError as error:
+        cli.exit(1, f"{cli.prog}: {error}\n")
     except (FileNotFoundError, ValueError) as error:
         cli.error(str(error))
     if args.command in ("run", "evaluate") and len(result) > 1:

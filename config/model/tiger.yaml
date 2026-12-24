@@ -1,5 +1,8 @@
 batch_size: 256
-learning_rate: 0.01
+learning_rate: 0.001
+precision: auto
+shuffle_buffer: 10000
+max_examples: null
 beam_size: 50
 architecture:
   d_model: 128

@@ -10,25 +10,35 @@ REM 既定は Qwen + FLAN-T5-XL。Gemma と Voxtral も同じ分割と候補曲�
 python main.py check --summary gemma
 python main.py check --summary voxtral
 
-REM 2a. YAML で条件を指定する場合。下の各ブロックは個別に実行する。
-REM Gemma + FLAN-T5-XL。TIGER・SASRec を各1回学習し、先行1・5・10曲以上で評価
-python main.py check --config config\model\history10.yaml
+REM 2a. TIGER の標準設定をコピーして実験する。下の各ブロックは必要なものだけ実行する。
+REM trial01 は新しいファイル名。編集後は保存してから check で条件を確認する。
+copy /-Y "config\model\tiger_template.yaml" "config\model\trial01.yaml"
+notepad "config\model\trial01.yaml"
+python main.py check -c trial01
+python main.py run -c trial01
+
+REM 2b. Qwen + FLAN-T5-XL で旧実験の TIGER のパラメータを使う
+python main.py check -c tiger_template
+python main.py run -c tiger_template
+
+REM 2c. Qwen + OpenAI で4モデルを比較。入力上限は20曲。test の最低先行曲数は1・5・10曲。
+python main.py check -c history10
 python main.py run -c history10
 
-REM 学習後、同じ条件から TIGER の先行5曲以上だけを再評価
-python main.py evaluate tiger -c history10 --min-history 5
-type ".\output\recommendations\history10\gemma\flant5xl\tiger\min5\evaluation.json"
+REM 旧チェックポイントとは出力先を分けて TIGER だけ再実行する場合
+python main.py check tiger -c history10 --name history10_fp32
+python main.py run tiger -c history10 --name history10_fp32
 
-REM 別の実験名で Qwen に切り替える。YAML を編集せずにコマンド側で変更できる
-python main.py check -c history10 --summary qwen --name qwen10
-python main.py run -c history10 --summary qwen --name qwen10
+REM 学習後に、20曲入力のモデルで test の最低先行曲数だけを5曲に変えて再評価する
+python main.py evaluate -c tiger_template --min-history 5
+type ".\output\recommendations\tiger_template\qwen\flant5xl\tiger\min5\evaluation.json"
 
 REM Semantic ID の JSONL パスを YAML で直接指定する例
 python main.py check -c custom_ids
 python main.py run -c custom_ids
 
 REM 保存された設定を読み込んで再評価する場合
-python main.py evaluate -c .\output\recommendations\history10\gemma\flant5xl\tiger\min5\config.yaml
+python main.py evaluate -c ".\output\recommendations\tiger_template\qwen\flant5xl\tiger\min5\config.yaml"
 
 REM 3. TIGER の学習 → 最良モデルで test を予測 → Recall・NDCG を集計
 python main.py run tiger
