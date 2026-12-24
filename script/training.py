@@ -25,6 +25,32 @@ def load_checkpoint(path, identity):
     return state
 
 
+def training_dtype(method, cfg, device):
+    """Keep validation in FP32. Only use reduced precision for training."""
+    if device.type != "cuda":
+        return torch.float32
+    if method == "tiger":
+        precision = cfg["precision"]
+        if precision == "fp32":
+            return torch.float32
+        if precision == "fp16":
+            return torch.float16
+        if precision == "bf16" and not torch.cuda.is_bf16_supported():
+            raise ValueError("This CUDA device does not support bf16. Use tiger.precision: fp32")
+    elif method != "p5":
+        return torch.float16
+    return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float32
+
+
+def require_finite(value, stage, method, epoch, batch, cfg, dtype):
+    if not math.isfinite(float(value)):
+        raise FloatingPointError(
+            f"Non-finite {stage} ({method}, epoch={epoch}, batch={batch}, "
+            f"lr={cfg['learning_rate']}, dtype={dtype}, value={float(value)}). "
+            "The current epoch was not saved. Check the learning rate and precision."
+        )
+
+
 def train(folder, identity, method, cfg, split, catalog, device):
     latest = folder / "last.pt"
     best = folder / "best.pt"
@@ -47,10 +73,10 @@ def train(folder, identity, method, cfg, split, catalog, device):
     model = task.model
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"],
                                   weight_decay=cfg["weight_decay"])
-    cuda = device.type == "cuda"
-    dtype = torch.bfloat16 if method == "p5" else torch.float16
-    amp = cuda and (dtype == torch.float16 or torch.cuda.is_bf16_supported())
-    scaler = torch.amp.GradScaler("cuda", enabled=amp and dtype == torch.float16)
+    dtype = training_dtype(method, cfg, device)
+    amp = dtype != torch.float32
+    scaler = torch.amp.GradScaler("cuda", enabled=dtype == torch.float16)
+    print(f"{method} device={device} dtype={dtype} lr={cfg['learning_rate']}", flush=True)
     if saved:
         model.load_state_dict(saved["model"])
         optimizer.load_state_dict(saved["optimizer"])
@@ -60,28 +86,35 @@ def train(folder, identity, method, cfg, split, catalog, device):
         start = time.monotonic()
         seed = cfg["seed"] + epoch
         torch.manual_seed(seed)
-        rng = random.Random(seed)
+        # The original TIGER sampler counted the first epoch as zero.
+        rng = random.Random(seed - 1 if method == "tiger" else seed)
         model.train()
         hidden = None
-        for batch in task.batches(True, rng):
+        for step, batch in enumerate(task.batches(True, rng), start=1):
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device.type, dtype=dtype, enabled=amp):
                 loss, hidden = task.loss(batch, True, rng, hidden)
+            require_finite(loss.detach(), "training loss", method, epoch, step, cfg, dtype)
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
-            clip_grad_norm_(model.parameters(), cfg["clip_grad_norm"])
+            norm = clip_grad_norm_(model.parameters(), cfg["clip_grad_norm"])
+            # GradScaler skips overflowing FP16 updates itself. Unscaled updates
+            # must be stopped before they can corrupt parameters and Adam state.
+            if not scaler.is_enabled():
+                require_finite(norm, "gradient norm", method, epoch, step, cfg, dtype)
             scaler.step(optimizer)
             scaler.update()
 
         model.eval()
         total = 0.0
         with torch.inference_mode():
-            for batch in task.batches(False, rng):
+            for step, batch in enumerate(task.batches(False, rng), start=1):
                 loss, _ = task.loss(batch, False, rng, None)
-                total += loss.item() * len(batch)
+                value = loss.item()
+                require_finite(value, "validation loss", method, epoch, step, cfg, torch.float32)
+                total += value * len(batch)
         validation = total / len(task.validation)
-        if not math.isfinite(validation):
-            raise ValueError("Non-finite validation loss")
+        require_finite(validation, "validation loss", method, epoch, step, cfg, torch.float32)
         if validation < best_loss:
             best_loss, best_epoch = validation, epoch
         stats = {"epochs": epoch, "validation_loss": validation, "best_loss": best_loss,

@@ -17,6 +17,20 @@ def groups(values, size):
         yield values[start:start + size]
 
 
+def buffered_order(positions, size, rng):
+    """Shuffle TIGER training targets using the original streaming sampler."""
+    if size <= 1:
+        yield from positions
+        return
+    buffer = list(positions[:size])
+    for pos in positions[size:]:
+        index = rng.randrange(len(buffer))
+        yield buffer[index]
+        buffer[index] = pos
+    while buffer:
+        yield buffer.pop(rng.randrange(len(buffer)))
+
+
 class Task:
     def __init__(self, method, cfg, split, catalog, device, p5_config=None):
         self.method = method
@@ -54,6 +68,7 @@ class Task:
         self.train = split.targets("train")
         self.validation = split.targets("validation")
         if self.method == "tiger":
+            self.train = self.train[:self.cfg["max_examples"]]
             return
         train = split.period == 0
         self.pool = sorted(self.ids[item] for item in np.unique(split.item[train]))
@@ -80,7 +95,10 @@ class Task:
             yield from session_batches(self.split, self.train, size, rng)
             return
         positions = self.validation
-        if training:
+        if training and self.method == "tiger":
+            order = buffered_order(self.train, self.cfg["shuffle_buffer"], rng)
+            positions = np.fromiter(order, dtype=self.train.dtype, count=len(self.train))
+        elif training:
             positions = self.train.copy()
             np.random.default_rng(rng.getrandbits(64)).shuffle(positions)
         for group in groups(positions, size):
@@ -94,7 +112,7 @@ class Task:
                      for history, target in zip(histories, targets)]
             source, decoder, labels = (t.to(self.device) for t in tiger.collate(pairs))
             logits = model(source, decoder)
-            return F.cross_entropy(logits.flatten(0, 1), labels.flatten()), None
+            return F.cross_entropy(logits.float().flatten(0, 1), labels.flatten()), None
         if self.method == "p5":
             tensors = model.tokens.collate(histories, targets,
                                            train_pool=self.pool if training else None, rng=rng)

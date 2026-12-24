@@ -17,6 +17,7 @@ from script.history import Split, prepare
 from script.models.p5 import P5Recommender, P5Tokens
 from script.models.tiger import SemanticCatalog
 from script.semantic_ids import assign, quantize
+from script.tasks import Task
 
 
 class Fixture(unittest.TestCase):
@@ -134,6 +135,36 @@ class TrainingTest(Fixture):
 
     def test_tiger(self):
         self.exercise("tiger")
+
+    def test_tiger_nonfinite_loss_preserves_last_good_epoch(self):
+        folder = self.root / "tiger"
+        cfg = {**config("experiment"), **config("tiger"), "epochs": 1, "device": "cpu"}
+        execute("train", "tiger", cfg, folder, self.data)
+        before = {p: digest(folder / p) for p in ("best.pt", "last.pt", "training.json")}
+        cfg["epochs"] = 2
+        original = Task.loss
+        for stage in ("training", "validation"):
+            def bad_loss(task, batch, training, rng, hidden):
+                if training == (stage == "training"):
+                    return torch.tensor(float("nan")), None
+                return original(task, batch, training, rng, hidden)
+
+            with self.subTest(stage=stage), patch.object(Task, "loss", bad_loss):
+                error = f"Non-finite {stage} loss .*epoch=2, batch=1, lr=0.001"
+                with self.assertRaisesRegex(FloatingPointError, error):
+                    execute("train", "tiger", cfg, folder, self.data)
+                self.assertEqual({p: digest(folder / p) for p in before}, before)
+
+    def test_tiger_nonfinite_gradient_stops_before_update(self):
+        folder = self.root / "tiger"
+        cfg = {**config("experiment"), **config("tiger"), "epochs": 1, "device": "cpu"}
+        with (patch("script.training.clip_grad_norm_", return_value=torch.tensor(float("inf"))),
+              patch.object(torch.optim.AdamW, "step") as step):
+            with self.assertRaisesRegex(FloatingPointError, "Non-finite gradient norm .*epoch=1, batch=1"):
+                execute("train", "tiger", cfg, folder, self.data)
+            step.assert_not_called()
+        self.assertFalse((folder / "last.pt").exists())
+        self.assertFalse((folder / "best.pt").exists())
 
     def test_sasrec(self):
         self.exercise("sasrec")

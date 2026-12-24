@@ -1,19 +1,28 @@
-# 既定の設定から変更する項目だけを書く。name 省略時はファイル名が実験名になる。
-models: [tiger, sasrec, P5, gru4rec]
+# Qwen + OpenAI の4モデル比較。入力は直近20曲、test の最低履歴長は1・5・10曲。
+models: [tiger, sasrec, p5, gru4rec]
 summary: qwen
 embedding: openai
 min_history: [1, 5, 10]
 
 experiment:
+  validation_start: "2019-02-01T00:00:00Z"
+  test_start: "2019-03-01T00:00:00Z"
+  session_minutes: 30
   max_history: 20
   epochs: 50
   patience: 5
   seed: 42
+  weight_decay: 0.01
+  clip_grad_norm: 1.0
+  device: auto
   ks: [5, 10, 20]
 
 tiger:
   batch_size: 256
-  learning_rate: 0.01
+  learning_rate: 0.001
+  precision: fp32
+  shuffle_buffer: 10000
+  max_examples: null
   beam_size: 50
   architecture:
     d_model: 128
@@ -33,7 +42,7 @@ sasrec:
     heads: 4
     dropout: 0.1
 
-P5:
+p5:
   batch_size: 32
   learning_rate: 0.0003
   beam_size: 50

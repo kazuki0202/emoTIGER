@@ -27,14 +27,20 @@ python main.py run tiger
 
 ## YAML で条件を切り替える
 
-[history10.yaml](config/model/history10.yaml) は、Gemma の要約と FLAN-T5-XL の埋め込みを使う比較例です。直近10曲を入力し、TIGER と SASRec を各1回学習します。同じ重みで、先行曲が1曲以上・5曲以上・10曲以上になる最初の次曲をそれぞれ評価します。
+[tiger_template.yaml](config/model/tiger_template.yaml) に、旧実験の TIGER のパラメータと現行の次曲評価条件をまとめています。Qwen と FLAN-T5-XL の Semantic ID を使い、同じセッションの直近20曲までを入力します。test では先行1曲から対象にします。
+
+[history10.yaml](config/model/history10.yaml) は Qwen と OpenAI の Semantic ID を使った4モデル比較です。入力上限は20曲、test の最低先行曲数は1・5・10曲です。TIGER の学習率は 0.001、計算精度は FP32 です。
+
+以下の例ではテンプレートを新しいファイルにコピーします。コピーしたファイルを編集して保存し、`check` で確認してから `run` を実行します。
 
 ```cmd
-python main.py check -c history10
-python main.py run -c history10
+copy /-Y "config\model\tiger_template.yaml" "config\model\trial01.yaml"
+notepad "config\model\trial01.yaml"
+python main.py check -c trial01
+python main.py run -c trial01
 ```
 
-`-c history10` は `--config config\model\history10.yaml` の短縮形です。ファイルをコピーし、変えたい項目だけ書けます。既存の Semantic ID ファイルを直接指定する例は [custom_ids.yaml](config/model/custom_ids.yaml)、設定項目の一覧は [実験条件](docs/実験条件.md#5-yaml-の設定項目) にあります。結果と一緒に保存される `config.yaml` も再実行に使えます。
+`-c trial01` は `--config config\model\trial01.yaml` の短縮形です。コピー先のファイル名が保存先の実験名になります。既存の Semantic ID ファイルを直接指定する例は [custom_ids.yaml](config/model/custom_ids.yaml)、設定項目の一覧は [実験条件](docs/実験条件.md#5-yaml-の設定項目) にあります。結果と一緒に保存される `config.yaml` も再実行に使えます。
 
 ## ファイルの場所
 

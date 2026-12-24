@@ -89,8 +89,11 @@ def merge(defaults, changes, prefix):
             if not isinstance(value, str):
                 raise ValueError(f"Invalid timestamp for {label}")
         elif type(old) is int:
-            if type(value) is not int or value < (0 if key in ("patience", "seed") else 1):
+            if type(value) is not int or value < (0 if key in ("patience", "seed", "shuffle_buffer") else 1):
                 raise ValueError(f"Invalid integer for {label}")
+        elif key == "max_examples":
+            if value is not None and (type(value) is not int or value < 1):
+                raise ValueError(f"{label} must be positive or null")
         elif old is None:
             if value is not None and not isinstance(value, str):
                 raise ValueError(f"Expected text or null for {label}")
@@ -248,6 +251,8 @@ def resolve_sections(defaults, data, methods):
         if "beam_size" in options and options["beam_size"] < max(experiment["ks"]):
             raise ValueError(f"{method}.beam_size must be at least max(ks)")
         arch = options.get("architecture", {})
+        if method == "tiger" and options["precision"] not in ("auto", "fp32", "bf16", "fp16"):
+            raise ValueError("tiger.precision must be auto, fp32, bf16 or fp16")
         if method == "tiger" and arch["d_model"] % arch["nhead"]:
             raise ValueError("tiger.d_model must be divisible by nhead")
         if method == "sasrec" and arch["hidden_size"] % arch["heads"]:

@@ -76,6 +76,8 @@ tiger:
     def test_bad_options(self):
         for text in ("epohs: 2", "models: []", "min_history: [1, 1]", "ks: [0]",
                      "tiger: {architecture: {nhead: 3}}", "semantic_ids: missing.jsonl",
+                     "tiger: {precision: wrong}", "tiger: {max_examples: 0}",
+                     "tiger: {max_examples: true}", "tiger: {shuffle_buffer: -1}",
                      "epochs: true", "validation_start: 2020-01-01", "batch_size: -1",
                      "tiger: {architecture: {layerz: 1}}", "experiment: [bad"):
             with self.subTest(text=text), self.assertRaises(ValueError):
