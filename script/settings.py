@@ -4,8 +4,9 @@ import hashlib
 import json
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
+from itertools import product
 from pathlib import Path
 
 import yaml
@@ -17,6 +18,7 @@ MODELS = ("tiger", "sasrec", "gru4rec", "p5")
 SOURCES = ("qwen", "gemma", "voxtral")
 BACKENDS = ("flant5xl", "openai")
 SECTIONS = ("experiment", *MODELS, "embeddings", "rq_kmeans", "summarize")
+SCHEDULE = ("epochs", "patience", "weight_decay", "clip_grad_norm", "device")
 
 
 def selection(args):
@@ -88,12 +90,12 @@ def merge(defaults, changes, prefix):
                 value = value.isoformat().replace("+00:00", "Z")
             if not isinstance(value, str):
                 raise ValueError(f"Invalid timestamp for {label}")
-        elif type(old) is int:
-            if type(value) is not int or value < (0 if key in ("patience", "seed", "shuffle_buffer") else 1):
-                raise ValueError(f"Invalid integer for {label}")
         elif key == "max_examples":
             if value is not None and (type(value) is not int or value < 1):
                 raise ValueError(f"{label} must be positive or null")
+        elif type(old) is int:
+            if type(value) is not int or value < (0 if key in ("patience", "seed", "shuffle_buffer") else 1):
+                raise ValueError(f"Invalid integer for {label}")
         elif old is None:
             if value is not None and not isinstance(value, str):
                 raise ValueError(f"Expected text or null for {label}")
@@ -121,6 +123,7 @@ class Plan:
     summary_file: Path
     embedding_dir: Path
     id_file: Path
+    variants: dict = field(default_factory=dict)
 
     def model_config(self, method):
         return {**self.sections["experiment"], **self.sections[method]}
@@ -216,6 +219,67 @@ def catalogue_options(args, data, path):
     return source, backend, custom
 
 
+def validate_model(method, options, experiment):
+    if "beam_size" in options and options["beam_size"] < max(experiment["ks"]):
+        raise ValueError(f"{method}.beam_size must be at least max(ks)")
+    arch = options.get("architecture", {})
+    if method == "tiger" and options["precision"] not in ("auto", "fp32", "bf16", "fp16"):
+        raise ValueError("tiger.precision must be auto, fp32, bf16 or fp16")
+    if method == "tiger" and arch["d_model"] % arch["nhead"]:
+        raise ValueError("tiger.d_model must be divisible by nhead")
+    if method == "sasrec" and arch["hidden_size"] % arch["heads"]:
+        raise ValueError("sasrec.hidden_size must be divisible by heads")
+
+
+def sweep_choices(spec):
+    """Accept either explicitly paired TIGER options or a Cartesian product."""
+    if isinstance(spec, list) and spec:
+        for item in spec:
+            if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+                raise ValueError("Each sweep entry needs a name")
+            name = item["name"]
+            if (not re.fullmatch(r"[\w-]+", name)
+                    or re.fullmatch(r"CON|PRN|AUX|NUL|(?:COM|LPT)[1-9¹²³]", name.upper())):
+                raise ValueError(f"Invalid sweep name: {name}")
+            yield name, {k: v for k, v in item.items() if k != "name"}
+        return
+    if not isinstance(spec, dict) or not spec:
+        raise ValueError("sweep must be a non-empty grid or list of named settings")
+
+    def grid(fields, prefix):
+        axes = []
+        for key, values in fields.items():
+            if prefix == "sweep" and key == "architecture" and isinstance(values, dict) and values:
+                values = list(grid(values, f"{prefix}.{key}"))
+            if not isinstance(values, list) or not values:
+                raise ValueError(f"{prefix}.{key} requires a non-empty list")
+            axes.append(values)
+        for values in product(*axes):
+            yield dict(zip(fields, values))
+
+    for overrides in grid(spec, "sweep"):
+        yield None, overrides
+
+
+def tiger_variants(spec, sections):
+    experiment = sections["experiment"]
+    base = {**{k: experiment[k] for k in SCHEDULE}, **sections["tiger"]}
+    variants = {}
+    names = set()
+    for index, (name, overrides) in enumerate(sweep_choices(spec), 1):
+        try:
+            options = merge(base, overrides, "tiger")
+            validate_model("tiger", options, experiment)
+        except ValueError as exc:
+            raise ValueError(f"sweep {name or index}: {exc}") from exc
+        label = name or f"trial_{fingerprint(options)}"
+        if label.casefold() in names:
+            raise ValueError(f"Duplicate sweep name or grid combination: {label}")
+        names.add(label.casefold())
+        variants[label] = options
+    return variants
+
+
 def resolve_sections(defaults, data, methods):
     # Flat experiment and model keys may be mixed with per-model sections.
     changes = {s: {} for s in SECTIONS}
@@ -238,7 +302,7 @@ def resolve_sections(defaults, data, methods):
         overrides = sections.get(section, {})
         if section in MODELS and isinstance(overrides, dict):
             # Model-specific schedules are independent of the shared split and metrics.
-            for key in ("epochs", "patience", "weight_decay", "clip_grad_norm", "device"):
+            for key in SCHEDULE:
                 if key in overrides:
                     flat[key] = resolved["experiment"][key]
         resolved[section] = merge(flat, overrides, section)
@@ -246,17 +310,6 @@ def resolve_sections(defaults, data, methods):
     experiment = resolved["experiment"]
     if timestamp(experiment["validation_start"]) >= timestamp(experiment["test_start"]):
         raise ValueError("validation_start must precede test_start")
-    for method in methods:
-        options = resolved[method]
-        if "beam_size" in options and options["beam_size"] < max(experiment["ks"]):
-            raise ValueError(f"{method}.beam_size must be at least max(ks)")
-        arch = options.get("architecture", {})
-        if method == "tiger" and options["precision"] not in ("auto", "fp32", "bf16", "fp16"):
-            raise ValueError("tiger.precision must be auto, fp32, bf16 or fp16")
-        if method == "tiger" and arch["d_model"] % arch["nhead"]:
-            raise ValueError("tiger.d_model must be divisible by nhead")
-        if method == "sasrec" and arch["hidden_size"] % arch["heads"]:
-            raise ValueError("sasrec.hidden_size must be divisible by heads")
     return resolved
 
 
@@ -271,8 +324,22 @@ def load_plan(args):
 
     name, methods, minimums = run_options(args, data, path)
     source, backend, custom = catalogue_options(args, data, path)
+    sweeping = "sweep" in data
+    if sweeping and methods != ["tiger"]:
+        raise ValueError("sweep requires models: [tiger]")
+    if sweeping and args.command in ("train", "predict"):
+        raise ValueError("Use run, check or evaluate with a TIGER sweep")
+    if not sweeping and getattr(args, "jobs", 1) != 1:
+        raise ValueError("--jobs requires a TIGER sweep in the YAML file")
+    spec = data.pop("sweep", None)
     resolved = resolve_sections(defaults, data, methods)
     experiment = resolved["experiment"]
+    variants = {}
+    if sweeping:
+        variants = tiger_variants(spec, resolved)
+    else:
+        for method in methods:
+            validate_model(method, resolved[method], experiment)
 
     # The history window is applied when reading the split. Only grouping and
     # period boundaries affect the saved arrays.
@@ -301,4 +368,4 @@ def load_plan(args):
         variant["rq_kmeans"] = resolved["rq_kmeans"]
     id_file = custom or directory(IDS / source / backend) / "semantic_ids.jsonl"
     return Plan(name, methods, minimums, source, backend, resolved, custom, split_path,
-                summary_file, embedding_dir, id_file)
+                summary_file, embedding_dir, id_file, variants)

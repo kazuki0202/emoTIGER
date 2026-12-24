@@ -36,22 +36,26 @@ def _device(device: str, method: str) -> torch.device:
     return torch.device("cuda")
 
 
-def load_data(plan):
+def load_data(plan, verified=None):
+    """Prepare once in the parent. Workers must load the exact same files."""
     path = plan.id_file
     if not path.is_file():
         raise ValueError(f"Missing Semantic IDs at {path}. Run ids with the same config and catalogue.")
     cfg = plan.sections["experiment"]
-    if not plan.split_path.exists():
+    if verified is None and not plan.split_path.exists():
         prepare(path=plan.split_path, cfg=cfg)
     split = Split.load(plan.split_path, cfg=cfg)
-    for filename, key in (("listening_history.csv", "history_sha256"),
-                          ("id_information.csv", "catalogue_sha256")):
-        if digest(RAW / filename) != split.settings[key]:
-            raise ValueError(f"{filename} changed. Run prepare with the same config.")
+    if verified is None:
+        for filename, key in (("listening_history.csv", "history_sha256"),
+                              ("id_information.csv", "catalogue_sha256")):
+            if digest(RAW / filename) != split.settings[key]:
+                raise ValueError(f"{filename} changed. Run prepare with the same config.")
     catalog = SemanticCatalog.load(path)
     if set(split.tracks.tolist()) != catalog.track_to_codes.keys():
         raise ValueError("Semantic IDs must cover exactly the tracks in the shared split")
     inputs = {"split_sha256": digest(plan.split_path), "semantic_ids_sha256": digest(path)}
+    if verified is not None and inputs != verified:
+        raise ValueError("Split or Semantic IDs changed during the sweep")
     return split, catalog, inputs
 
 
@@ -74,7 +78,25 @@ def execute(command, method, cfg, folder, data, minimum=1):
     return test_model(*args, minimum=minimum, predict_only=command == "predict")
 
 
-def run(command, plan):
+def run_model(command, plan, method, folder, data):
+    cfg = plan.model_config(method)
+    print(f"{method}  {folder}", flush=True)
+    report = None
+    if command in ("run", "train"):
+        report = execute("train", method, cfg, folder, data)
+        plan.save(folder, method)
+        if command == "train":
+            return report, {method: report}
+    results = {}
+    for minimum in plan.minimums:
+        label = method if len(plan.minimums) == 1 else f"{method}/min{minimum}"
+        stage = "evaluate" if command == "run" else command
+        results[label] = execute(stage, method, cfg, folder, data, minimum)
+        plan.save(folder / f"min{minimum}", method, minimum)
+    return report, results
+
+
+def run(command, plan, output=None, jobs=1):
     data = load_data(plan)
     split, catalog, inputs = data
     base = RECOMMENDATIONS / plan.name
@@ -82,9 +104,17 @@ def run(command, plan):
         base = base / "custom" / inputs["semantic_ids_sha256"][:16]
     else:
         base = base / plan.source / plan.backend
+    if output is not None:
+        base = output.expanduser().resolve()
+        if base.exists() and not base.is_dir():
+            raise ValueError(f"--output must be a directory: {base}")
     counts = {str(n): len(split.targets("test", n)) for n in plan.minimums}
     if command == "check":
-        return {"config": plan.snapshot(), "semantic_ids": str(plan.id_file),
+        sweep = {}
+        if plan.variants:
+            sweep = {"jobs": min(jobs, len(plan.variants)), "conditions": len(plan.variants),
+                     "comparison": str(base / "comparison.csv"), "sweep": plan.variants}
+        return {**sweep, "config": plan.snapshot(), "semantic_ids": str(plan.id_file),
                 "semantic_ids_sha256": inputs["semantic_ids_sha256"],
                 "split": str(plan.split_path), "output": str(base),
                 "tracks": len(catalog.track_to_codes), "levels": catalog.level_sizes,
@@ -93,20 +123,11 @@ def run(command, plan):
                 "test": next(iter(counts.values())) if len(counts) == 1 else counts}
     if command != "train" and not all(counts.values()):
         raise ValueError(f"No eligible test users for one or more history lengths: {counts}")
+    if plan.variants:
+        from .sweep import compare
+        return compare(command, plan, base, data, jobs)
     results = {}
     for method in plan.methods:
-        folder = base / method
-        cfg = plan.model_config(method)
-        print(f"{method}  {folder}", flush=True)
-        if command in ("run", "train"):
-            report = execute("train", method, cfg, folder, data)
-            plan.save(folder, method)
-            if command == "train":
-                results[method] = report
-                continue
-        for minimum in plan.minimums:
-            label = method if len(plan.minimums) == 1 else f"{method}/min{minimum}"
-            stage = "evaluate" if command == "run" else command
-            results[label] = execute(stage, method, cfg, folder, data, minimum)
-            plan.save(folder / f"min{minimum}", method, minimum)
+        _, scores = run_model(command, plan, method, base / method, data)
+        results.update(scores)
     return results

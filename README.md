@@ -42,6 +42,44 @@ python main.py run -c trial01
 
 `-c trial01` は `--config config\model\trial01.yaml` の短縮形です。コピー先のファイル名が保存先の実験名になります。既存の Semantic ID ファイルを直接指定する例は [custom_ids.yaml](config/model/custom_ids.yaml)、設定項目の一覧は [実験条件](docs/実験条件.md#5-yaml-の設定項目) にあります。結果と一緒に保存される `config.yaml` も再実行に使えます。
 
+## TIGER のパラメータをまとめて比較する
+
+[tiger_sweep.yaml](config/model/tiger_sweep.yaml) の `sweep` に候補を並べます。以下の例では学習率とドロップアウト率の組み合わせを4通り試します。最初の条件は [tiger_template.yaml](config/model/tiger_template.yaml) と同じです。
+
+```yaml
+sweep:
+  learning_rate: [0.001, 0.0005]
+  architecture:
+    dropout: [0.1, 0.2]
+```
+
+```cmd
+cd /d "C:\Users\kazuk\lab\emoTIGER"
+python main.py check -c tiger_sweep --jobs 2
+python main.py run -c tiger_sweep --jobs 2
+type "output\recommendations\tiger_sweep\qwen\flant5xl\comparison.csv"
+```
+
+`--jobs` は同時に実行する条件数の上限です。省略すると1条件ずつ実行します。各プロセスがデータとモデルを保持し、`device: auto` では同じGPUを使うため、メモリに合わせて調整してください。`--output` で指定したフォルダに直接 `comparison.csv` と条件別のフォルダを保存できます。
+
+```cmd
+python main.py run -c tiger_sweep --jobs 2 --output "output\recommendations\lr_dropout"
+```
+
+全組み合わせのうち特定の条件だけを試す場合は、上の `sweep` を次のように置き換えます。各条件で省略した値は共通の `tiger` 設定を引き継ぎます。
+
+```yaml
+sweep:
+  - name: baseline
+  - name: lower_lr
+    learning_rate: 0.0005
+  - name: more_dropout
+    architecture:
+      dropout: 0.2
+```
+
+各条件で validation loss が最小のモデルを選び、同じ test 対象者で Recall・NDCG を計算します。`comparison.csv` は条件が完了するたびに更新されます。`delta_Recall@10` などの列は、同じ `min_history` における先頭条件との差です。例えば `0.012` は1.2ポイントの向上を表します。学習の経過は各条件の `tiger\run.log` で確認できます。[実験条件](docs/実験条件.md#tiger-の一括比較) に再開と再評価の手順をまとめています。
+
 ## ファイルの場所
 
 | 場所 | 内容 |

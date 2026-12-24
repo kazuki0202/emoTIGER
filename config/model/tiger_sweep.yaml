@@ -1,0 +1,36 @@
+# python main.py check -c tiger_sweep
+# python main.py run -c tiger_sweep --jobs 2
+models: [tiger]
+summary: qwen
+embedding: flant5xl
+min_history: 1
+
+# 全条件で同じ分割、候補曲、評価指標を使う。省略した項目は experiment.yaml と tiger.yaml に従う。
+experiment:
+  max_history: 20
+  seed: 42
+  device: auto
+  epochs: 200
+  patience: 5
+  ks: [5, 10, 20]
+tiger:
+  precision: fp32
+  batch_size: 256
+  beam_size: 50
+
+# 学習率2通り × ドロップアウト率2通りの計4条件。先頭は tiger_template と同じ設定。
+sweep:
+  learning_rate: [0.001, 0.0005]
+  architecture:
+    dropout: [0.1, 0.2]
+
+# 条件を個別に指定する場合は、上の sweep 全体を次の内容に置き換える。
+# sweep:
+#   - name: baseline
+#   - name: lower_lr
+#     learning_rate: 0.0005
+#   - name: smaller
+#     architecture:
+#       d_model: 64
+#       num_encoder_layers: 2
+#       num_decoder_layers: 2

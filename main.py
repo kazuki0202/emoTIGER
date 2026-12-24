@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 
 from script.settings import BACKENDS, MODELS, SOURCES, load_plan, selection
 
@@ -16,6 +17,13 @@ def catalogue_options(sub):
 def config_option(sub):
     sub.add_argument("-c", "--config", metavar="YAML", default=argparse.SUPPRESS,
                      help="実験設定の YAML パス、または config/model 内のファイル名")
+
+
+def positive_jobs(value):
+    jobs = int(value)
+    if jobs < 1:
+        raise argparse.ArgumentTypeError("並列実行数は1以上で指定してください")
+    return jobs
 
 
 def parser():
@@ -36,6 +44,11 @@ def parser():
         config_option(sub)
         sub.add_argument("model", choices=(*MODELS, "all"), nargs="?")
         sub.add_argument("--name", help="出力を分ける実験名")
+        sub.add_argument("-o", "--output", "--output-dir", type=Path, metavar="DIR",
+                         help="結果の保存先（既定は output/recommendations 配下）")
+        if command in ("run", "evaluate", "check"):
+            sub.add_argument("-j", "--jobs", type=positive_jobs, default=1,
+                             help="TIGER の sweep で同時に実行する条件数（既定は1）")
         catalogue_options(sub)
         sub.add_argument("--ids", choices=CATALOGUES, help="Semantic ID の種類")
         sub.add_argument("--semantic-ids", metavar="JSONL", help="使用する Semantic ID のファイル")
@@ -70,12 +83,17 @@ def main():
             result = summarize(args.folder, plan)
         else:
             from script.experiment import run
-            result = run(args.command, plan)
+            result = run(args.command, plan, output=args.output, jobs=getattr(args, "jobs", 1))
     except FloatingPointError as error:
         cli.exit(1, f"{cli.prog}: {error}\n")
     except (FileNotFoundError, ValueError) as error:
         cli.error(str(error))
-    if args.command in ("run", "evaluate") and len(result) > 1:
+    if args.command in ("run", "evaluate") and plan.variants:
+        from script.sweep import print_comparison
+        print_comparison(result)
+        if result["failed"]:
+            cli.exit(1, f'{result["failed"]} 条件で失敗しました。各条件の run.log を確認してください。\n')
+    elif args.command in ("run", "evaluate") and len(result) > 1:
         columns = [key for key in next(iter(result.values())) if key == "users" or "@" in key]
         print(f"{'model':20}" + "".join(f"{key:>12}" for key in columns))
         for model, row in result.items():
