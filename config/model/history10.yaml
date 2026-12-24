@@ -1,5 +1,5 @@
 # 既定の設定から変更する項目だけを書く。name 省略時はファイル名が実験名になる。
-models: [tiger, sasrec, P5, gru4rec]
+models: all
 summary: qwen
 embedding: openai
 min_history: [1, 5, 10]
@@ -33,7 +33,7 @@ sasrec:
     heads: 4
     dropout: 0.1
 
-P5:
+p5:
   batch_size: 32
   learning_rate: 0.0003
   beam_size: 50
