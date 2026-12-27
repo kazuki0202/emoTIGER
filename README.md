@@ -94,6 +94,25 @@ sweep:
 
 各条件で validation loss が最小のモデルを選び、同じ test 対象者で Recall・NDCG を計算します。`comparison.csv` は条件が完了するたびに更新されます。`delta_Recall@10` などの列は、同じ `min_history` における先頭条件との差です。例えば `0.012` は1.2ポイントの向上を表します。学習の経過は各条件の `tiger\run.log` で確認できます。[実験条件](docs/実験条件.md#tiger-の一括比較) に再開と再評価の手順をまとめています。
 
+## 学習曲線を見る
+
+実験名を指定すると、[learning_curve.py](learning_curve.py) が `output\recommendations\実験名` 以下の結果をまとめて `learning_curve.html` に保存します。`--open` を付けるとブラウザで開きます。学習や評価は実行せず、Python の標準ライブラリだけで動きます。
+
+```cmd
+cd /d "C:\Users\kazuk\lab\emoTIGER"
+python learning_curve.py history10_all --open
+```
+
+モデルや一括比較の条件は画面上部で選択します。グラフでエポックごとの損失を確認でき、検証損失が最小の点には丸印が付きます。各系列はチェックボックスで切り替えられます。SASRec と GRU4Rec は訓練と検証で損失の計算方法が異なるため、それぞれの推移を確認してください。
+
+モデルのフォルダ、`training.json`、`run.log` も直接指定できます。次の例は TIGER だけを表示します。
+
+```cmd
+python learning_curve.py "output\recommendations\default\qwen\flant5xl\tiger" --open
+```
+
+各エポックの完了時に `training.json` の `history` に訓練損失と検証損失を記録します。学習中は表示コマンドを再実行すると、最新の記録まで反映されます。旧形式の結果では、同じフォルダの `run.log` から検証損失を取得します。ログがなければ最良・最終エポックの検証損失だけを表示し、欠損区間は補間しません。
+
 ## ファイルの場所
 
 | 場所 | 内容 |

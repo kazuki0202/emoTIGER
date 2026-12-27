@@ -93,6 +93,17 @@ python main.py train tiger --name trial2
 python main.py predict tiger --name trial2
 python main.py evaluate tiger --name trial2
 
+REM 8. 学習曲線を表示する。実行した実験に合わせて以下から1つ選ぶ。
+REM 実験名で指定し、ブラウザでモデルや条件を選択する。学習中の更新は再実行。
+python learning_curve.py history10_all --open
+python learning_curve.py tiger_sweep --open
+
+REM TIGER の結果フォルダを直接指定する場合
+python learning_curve.py "output\recommendations\default\qwen\flant5xl\tiger" --open
+
+REM 旧実験の記録を見る場合。ログがないものは最良・最終エポックの検証損失のみ。
+python learning_curve.py history10 --open
+
 REM 以下は再構築・追加実験用。通常の学習では不要。
 
 REM A. 全曲の感情要約が揃っていない場合のみ。音源と歌詞があるフォルダを指定。

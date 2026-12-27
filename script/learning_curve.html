@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習曲線 | emoTIGER</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#f3f6f9; color:#182a42; font:15px/1.6 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+  main { margin:4vh auto; width:min(1060px,96%) }
+  header, section, footer { display:flex; gap:1em; flex-wrap:wrap; align-items:center }
+  header, section { justify-content:space-between }
+  h1 { font-size:24px; margin:0 }
+  small { color:#00756b; font-weight:bold; letter-spacing:.08em }
+  select { max-width:100%; padding:10px; border:1px solid #c5d0dc; border-radius:6px; font:inherit; color:inherit; background:white }
+  article { margin-top:22px; padding:clamp(12px,3vw,32px); background:white; border:1px solid #dce4ed; border-radius:14px }
+  strong { display:block; font-size:21px; color:#182a42 }
+  section, p { color:#54677b }
+  nav { display:flex; gap:20px; margin:26px 0 4px }
+  label { font-weight:600; cursor:pointer }
+  input { accent-color:currentColor; vertical-align:middle }
+  svg { width:100%; display:block; cursor:crosshair; touch-action:pan-y }
+  text { font:13px system-ui,sans-serif; fill:#54677b }
+  footer { background:#f3f6f9; border-radius:6px; padding:10px 14px; font-weight:600 }
+  p { margin:12px 0 0; font-size:14px }
+  .validation { color:#00756b }
+  .train { color:#4659bd }
+</style>
+<main>
+  <header>
+    <div><small>emoTIGER</small><h1>学習曲線</h1></div>
+    <select id="run" aria-label="学習結果"></select>
+  </header>
+  <article>
+    <section>
+      <div>記録済みのエポック数<strong id="count"></strong></div>
+      <div>最小の検証損失<strong class="validation" id="best"></strong></div>
+      <div>最新の検証損失<strong id="last"></strong></div>
+    </section>
+    <nav>
+      <label class="validation"><input type="checkbox" checked id="validation"> 検証損失</label>
+      <label class="train"><input type="checkbox" checked id="train"> 訓練損失</label>
+    </nav>
+    <svg id="chart" tabindex="0" aria-label="横軸はエポック、縦軸は損失。左右キーで値を確認できます"></svg>
+    <footer>
+      <span id="epoch"></span><span class="validation" id="valValue"></span><span class="train" id="trainValue"></span>
+    </footer>
+    <p id="note"></p>
+  </article>
+  <p>グラフ上でポインターを動かすか、グラフを選択して左右キーを押すと、記録した値を確認できます。</p>
+</main>
+<script type="application/json" id="data">__RUNS__</script>
+<script>
+const get = id => document.getElementById(id);
+const runs = JSON.parse(get('data').textContent);
+const menu = get('run'), chart = get('chart'), train = get('train'), validation = get('validation');
+for (const name of Object.keys(runs)) menu.add(new Option(name, name));
+const format = v => v == null ? '—' : Number(v.toPrecision(7)).toString();
+let rows, selected;
+
+function selectRun() {
+  rows = runs[menu.value].rows;
+  selected = rows.length - 1;
+  const last = rows[selected], best = rows.find(r => r.epoch === runs[menu.value].best);
+  get('count').textContent = rows.length + ' / ' + last.epoch;
+  get('best').textContent = best ? format(best.validation_loss) + '  (Epoch ' + best.epoch + ')' : '記録なし';
+  get('last').textContent = format(last.validation_loss) + '  (Epoch ' + last.epoch + ')';
+  const trained = rows.filter(r => r.train_loss != null).length;
+  train.parentElement.hidden = !trained;
+  train.checked = !!trained;
+  validation.checked = true;
+  get('note').textContent = [
+    rows.length < last.epoch ? '検証損失の記録が一部しかないため、欠けた区間は線で結んでいません。' : '',
+    !trained ? '訓練損失の記録はありません。' : trained < rows.length ? '訓練損失は記録のあるエポックのみ表示します。' : ''
+  ].join(' ');
+  draw();
+}
+
+function tickStep(target) {
+  const scale = 10 ** Math.floor(Math.log10(target));
+  return [1, 2, 5, 10].find(n => n * scale >= target) * scale;
+}
+
+function draw() {
+  const w = chart.clientWidth, left = 76, right = w - 18, top = 20, bottom = Math.min(340, Math.max(220, w * .35));
+  chart.setAttribute('viewBox', '0 0 ' + w + ' ' + (bottom + 56));
+  const end = rows.at(-1).epoch;
+  const x = n => end === 1 ? (left + right)/2 : left + (n-1)/(end-1)*(right-left);
+  const series = [];
+  if (validation.checked) series.push(['validation_loss','#00756b']);
+  if (train.checked) series.push(['train_loss','#4659bd']);
+  const values = series.flatMap(([key]) => rows.map(r => r[key]).filter(Number.isFinite));
+  const low = Math.min(...values), high = Math.max(...values);
+  const pad = high === low ? Math.abs(high)*.05 || .1 : Math.max((high-low)*.08, Math.abs(high)*1e-7);
+  const step = tickStep((high-low+2*pad)/7);
+  const minTick = Math.floor((low-pad)/step), maxTick = Math.ceil((high+pad)/step);
+  const y = v => top + (maxTick-v/step)/(maxTick-minTick)*(bottom-top);
+  let svg = '';
+  for (let i=minTick; i<=maxTick; i++) {
+    const v = i*step;
+    svg += `<path d="M${left} ${y(v)} H${right}" stroke="#dae3ed"/>
+            <text x="${left-10}" y="${y(v)+5}" text-anchor="end">${format(v)}</text>`;
+  }
+  const gap = tickStep(Math.max(1, (end-1)*60/Math.max(1, right-left)));
+  const ticks = new Set([1, end]);
+  for (let n=gap; n<end; n+=gap) {
+    if (x(n)-x(1) >= 36 && x(end)-x(n) >= 36) ticks.add(n);
+  }
+  for (const n of ticks) {
+    svg += `<text x="${x(n)}" y="${bottom+22}" text-anchor="middle">${n}</text>`;
+  }
+  svg += `<text x="${(left+right)/2}" y="${bottom+46}" text-anchor="middle">Epoch</text>`;
+  for (const [key, color] of series) {
+    let path = '', previous;
+    for (const r of rows) {
+      if (r[key] == null) continue;
+      const cx = x(r.epoch), cy = y(r[key]);
+      path += (previous === r.epoch-1 ? 'L' : 'M') + cx + ' ' + cy;
+      previous = r.epoch;
+      svg += `<circle cx="${cx}" cy="${cy}" r="${rows.length > 80 ? 1.8 : 3.5}" fill="${color}"/>`;
+      if (key === 'validation_loss' && r.epoch === runs[menu.value].best)
+        svg += `<circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="${color}" stroke-width="2"/>`;
+    }
+    svg += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  chart.innerHTML = svg + `<path id="cursor" stroke="#64748b" stroke-dasharray="4 4"/>`;
+  function inspect(index) {
+    selected = index;
+    const r = rows[index];
+    get('cursor').setAttribute('d', `M${x(r.epoch)} ${top} V${bottom}`);
+    get('epoch').textContent = 'Epoch ' + r.epoch;
+    get('valValue').textContent = '検証 ' + format(r.validation_loss);
+    get('trainValue').textContent = train.parentElement.hidden ? '' : '訓練 ' + format(r.train_loss);
+  }
+  chart.onpointerdown = chart.onpointermove = e => {
+    const pos = e.clientX - chart.getBoundingClientRect().left;
+    const distance = i => Math.abs(x(rows[i].epoch)-pos);
+    inspect(rows.reduce((best, _, i) => distance(i) < distance(best) ? i : best, 0));
+  };
+  chart.onkeydown = e => {
+    if (e.key === 'ArrowLeft') inspect(Math.max(0, selected-1));
+    if (e.key === 'ArrowRight') inspect(Math.min(rows.length-1, selected+1));
+  };
+  inspect(selected);
+}
+menu.onchange = selectRun;
+train.onchange = validation.onchange = e => {
+  if (!train.checked && !validation.checked) e.target.checked = true;
+  draw();
+};
+selectRun();
+window.addEventListener('resize', draw);
+</script>
+</html>

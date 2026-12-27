@@ -158,8 +158,16 @@ class TrainingTest(Fixture):
         self.assertEqual(list(folder.rglob("predictions.jsonl")), [predictions])
         self.assertEqual(json.loads((folder / "predictions.json").read_text())["settings"]["min_history"], 1)
         self.assertEqual(execute("train", method, cfg, folder, self.data)["epochs"], 1)
+        first = json.loads((folder / "training.json").read_text())["history"]
         cfg["epochs"] = 2
         self.assertEqual(execute("train", method, cfg, folder, self.data)["epochs"], 2)
+        summary = json.loads((folder / "training.json").read_text())
+        history = summary["history"]
+        self.assertEqual([row["epoch"] for row in history], [1, 2])
+        self.assertEqual(history[:1], first)
+        self.assertTrue(all(math.isfinite(row["train_loss"]) for row in history))
+        self.assertEqual(history[-1]["validation_loss"], summary["validation_loss"])
+        self.assertEqual(min(row["validation_loss"] for row in history), summary["best_loss"])
         with self.assertRaisesRegex(ValueError, "Different split"):
             execute("train", method, {**cfg, "seed": 100}, folder, self.data)
 

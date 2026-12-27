@@ -1,5 +1,6 @@
 """Select the lowest validation loss and resume at epoch boundaries."""
 
+import json
 import math
 import random
 import time
@@ -54,6 +55,19 @@ def require_finite(value, stage, method, epoch, batch, cfg, dtype):
         )
 
 
+def previous_losses(path, identity, epoch):
+    """Keep the recorded epochs when resuming, including a legacy summary."""
+    if not epoch or not path.exists():
+        return []
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    if saved["identity"] != identity or saved["epochs"] > epoch:
+        return []
+    if "history" in saved:
+        return saved["history"]
+    values = {saved["best_epoch"]: saved["best_loss"], saved["epochs"]: saved["validation_loss"]}
+    return [{"epoch": n, "validation_loss": value} for n, value in values.items()]
+
+
 def train(folder, identity, method, cfg, split, catalog, device):
     latest = folder / "last.pt"
     best = folder / "best.pt"
@@ -70,6 +84,8 @@ def train(folder, identity, method, cfg, split, catalog, device):
             return {"epochs": epoch, "best_epoch": best_epoch, "best_loss": best_loss}
     elif best.exists():
         raise ValueError(f"Missing resume checkpoint {latest}. Use --name for a new run.")
+    summary = folder / "training.json"
+    history = previous_losses(summary, identity, epoch)
     torch.manual_seed(cfg["seed"])
     task = Task(method, cfg, split, catalog, device, saved.get("p5_config") if saved else None)
     task.prepare_training()
@@ -93,11 +109,14 @@ def train(folder, identity, method, cfg, split, catalog, device):
         rng = random.Random(seed - 1 if method == "tiger" else seed)
         model.train()
         hidden = None
+        train_total = 0.0
         for step, batch in enumerate(task.batches(True, rng), start=1):
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device.type, dtype=dtype, enabled=amp):
                 loss, hidden = task.loss(batch, True, rng, hidden)
-            require_finite(loss.detach(), "training loss", method, epoch, step, cfg, dtype)
+            value = loss.item()
+            require_finite(value, "training loss", method, epoch, step, cfg, dtype)
+            train_total += value * len(batch)
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             norm = clip_grad_norm_(model.parameters(), cfg["clip_grad_norm"])
@@ -130,7 +149,9 @@ def train(folder, identity, method, cfg, split, catalog, device):
             save_checkpoint(best, state)
         save_checkpoint(latest, {**state, "optimizer": optimizer.state_dict(),
                                  "scaler": scaler.state_dict()})
-        save_json(folder / "training.json", {**stats, "identity": identity})
+        history.append({"epoch": epoch, "train_loss": train_total / len(task.train),
+                        "validation_loss": validation})
+        save_json(summary, {**stats, "identity": identity, "history": history})
         stopping.report(epoch, best_epoch, validation, time.monotonic() - start)
         if stopping.reached(epoch, best_epoch):
             break
