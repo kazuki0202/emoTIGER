@@ -1,7 +1,8 @@
-"""Test the first eligible next track per user against the full catalogue."""
+"""Predict every eligible next track once and score by observed history length."""
 
 import json
 import math
+from collections import Counter
 from itertools import zip_longest
 
 from .common import atomic, digest, records, save_json
@@ -15,46 +16,68 @@ def query(split, pos):
             "history_length": int(split.right[pos] - split.left[pos])}
 
 
-def score(split, positions, predictions, ks):
+def metrics(ranks, users, ks):
+    n = sum(ranks.values())
+    out = {"users": users, "queries": n}
+    for k in ks:
+        hits = sum(count for rank, count in ranks.items() if rank <= k)
+        gain = sum(count / math.log2(rank + 1) for rank, count in ranks.items() if rank <= k)
+        out[f"Recall@{k}"] = hits / n if n else None
+        out[f"NDCG@{k}"] = gain / n if n else None
+    return out
+
+
+def score_by_history(split, positions, predictions, ks, minimums):
+    """Validate the whole file, including rows below the requested thresholds."""
     tracks = set(split.tracks.tolist())
     train_users = set(split.user[split.period == 0].tolist())
-    ranks = {"overall": [], "existing": [], "new": []}
+    groups = ("existing", "new")
+    ranks = {m: {g: Counter() for g in groups} for m in minimums}
+    users = {m: {g: set() for g in groups} for m in minimums}
+    size = min(max(ks), len(tracks))
     for pos, row in zip_longest(positions, predictions):
         if pos is None or row is None or any(row.get(k) != v for k, v in query(split, pos).items()):
             raise ValueError("Predictions do not match the test queries")
         candidates = row["recommendations"]
-        if (len(candidates) != min(max(ks), len(tracks)) or len(set(candidates)) != len(candidates)
+        if (len(candidates) != size or len(set(candidates)) != size
                 or not tracks.issuperset(candidates)):
             raise ValueError("Incomplete ranking, duplicate or unknown track")
         rank = candidates.index(row["target"]) + 1 if row["target"] in candidates else math.inf
-        ranks["overall"].append(rank)
-        ranks["existing" if split.user[pos] in train_users else "new"].append(rank)
+        user = int(split.user[pos])
+        group = "existing" if user in train_users else "new"
+        for minimum in minimums:
+            if row["history_length"] >= minimum:
+                ranks[minimum][group][rank] += 1
+                users[minimum][group].add(user)
 
-    def metrics(values):
-        n = len(values)
-        out = {"users": n, "queries": n}
-        for k in ks:
-            hits = [v for v in values if v <= k]
-            out[f"Recall@{k}"] = len(hits) / n if n else None
-            out[f"NDCG@{k}"] = sum(1 / math.log2(v + 1) for v in hits) / n if n else None
-        return out
+    results = {}
+    for m in minimums:
+        overall = ranks[m]["existing"] + ranks[m]["new"]
+        results[m] = {
+            **metrics(overall, sum(len(users[m][g]) for g in groups), ks),
+            "user_groups": {g: metrics(ranks[m][g], len(users[m][g]), ks) for g in groups},
+        }
+    return results
 
-    return {**metrics(ranks["overall"]),
-            "user_groups": {g: metrics(ranks[g]) for g in ("existing", "new")}}
+
+def score(split, positions, predictions, ks):
+    return score_by_history(split, positions, predictions, ks, [1])[1]
 
 
 def test_model(folder, identity, method, cfg, split, catalog, device, minimum, predict_only=False):
-    positions = split.targets("test", minimum)
-    if not len(positions):
-        raise ValueError(f"No test users with {minimum} earlier songs in the same session")
+    minimums = [minimum] if isinstance(minimum, int) else minimum
+    positions = split.targets("test")
+    if not len(positions) or min(minimums) < 1:
+        raise ValueError("Test predictions require at least one earlier song in the same session")
+    if not predict_only and (split.right[positions] - split.left[positions]).max() < max(minimums):
+        raise ValueError("No eligible test queries for the requested minimum history")
     best = folder / "best.pt"
-    target = folder / f"min{minimum}"
-    predictions = target / "predictions.jsonl"
-    manifest = target / "predictions.json"
-    settings = {"identity": identity, "checkpoint_sha256": digest(best), "min_history": minimum,
-                "top_k": max(cfg["ks"]), "beam_size": cfg.get("beam_size")}
+    predictions = folder / "predictions.jsonl"
+    manifest = folder / "predictions.json"
     cached = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
-    if (predict_only or not predictions.exists() or cached.get("settings") != settings
+    settings = {"identity": identity, "checkpoint_sha256": digest(best), "min_history": 1,
+                "top_k": max(cfg["ks"]), "beam_size": cfg.get("beam_size")}
+    if (not predictions.exists() or cached.get("settings") != settings
             or cached.get("sha256") != digest(predictions)):
         state = load_checkpoint(best, identity)
         task = Task(method, cfg, split, catalog, device, state.get("p5_config"))
@@ -65,7 +88,9 @@ def test_model(folder, identity, method, cfg, split, catalog, device, minimum, p
         save_json(manifest, {"settings": settings, "sha256": digest(predictions)})
     if predict_only:
         return {"queries": len(positions), "file": str(predictions)}
-    result = {**score(split, positions, records(predictions), cfg["ks"]),
-              "min_history": minimum, "checkpoint_sha256": settings["checkpoint_sha256"]}
-    save_json(target / "evaluation.json", result)
-    return result
+
+    results = score_by_history(split, positions, records(predictions), cfg["ks"], minimums)
+    for m, result in results.items():
+        result.update(min_history=m, checkpoint_sha256=settings["checkpoint_sha256"])
+        save_json(folder / f"min{m}" / "evaluation.json", result)
+    return results[minimum] if isinstance(minimum, int) else results

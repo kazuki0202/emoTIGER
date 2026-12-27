@@ -9,7 +9,7 @@ embedding: flant5xl
 # semantic_ids: output/semantic_ids/qwen/flant5xl/semantic_ids.jsonl
 
 # test で対象曲を選ぶための最低先行曲数。複数条件の例は [1, 5, 10]。
-# train と validation は先行1曲から。validation と test は各ユーザー最初の対象曲を1件ずつ評価。
+# train・validation・test の予測は先行1曲から全件を扱う。最低先行曲数は test 集計時に適用。
 min_history: 1
 
 experiment:

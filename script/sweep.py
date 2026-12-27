@@ -81,7 +81,7 @@ def compare(command, plan, base, data, jobs):
         rows[name] = [
             {"condition": name, "min_history": minimum, "status": "pending",
              **parameters(options), "epochs_trained": None, "best_epoch": None,
-             "best_loss": None, "users": None, **dict.fromkeys(metrics), "error": ""}
+             "best_loss": None, "users": None, "queries": None, **dict.fromkeys(metrics), "error": ""}
             for minimum in plan.minimums
         ]
 
@@ -90,7 +90,7 @@ def compare(command, plan, base, data, jobs):
     varying = [key for key in parameters(next(iter(plan.variants.values())))
                if len({row[key] for row in table}) > 1]
     columns = ["condition", *varying, "min_history", "status", "best_epoch", "best_loss",
-               "users", *metrics]
+               "users", "queries", *metrics]
     write_comparison(path, table, columns, metrics)
     print(f"TIGER  conditions={len(trials)}  jobs={jobs}  {path}", flush=True)
     failed = 0
@@ -103,7 +103,8 @@ def compare(command, plan, base, data, jobs):
                 score = scores[row["min_history"]]
                 row.update(status="ok", epochs_trained=report["epochs"],
                            best_epoch=report["best_epoch"], best_loss=report["best_loss"],
-                           users=score["users"], **{key: score[key] for key in metrics})
+                           users=score["users"], queries=score["queries"],
+                           **{key: score[key] for key in metrics})
             print(f"{name}  best_epoch={report['best_epoch']}  best_loss={report['best_loss']:.6f}",
                   flush=True)
         except Exception as exc:

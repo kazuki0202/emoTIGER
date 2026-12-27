@@ -36,7 +36,7 @@ def parser():
     for command, description in (
         ("run", "学習・予測・評価を続けて実行"),
         ("train", "学習と validation によるモデル選択"),
-        ("predict", "最良モデルで test を予測"),
+        ("predict", "先行1曲以上の test 全件を最良モデルで予測"),
         ("evaluate", "必要なら予測を作り、Recall と NDCG を集計"),
         ("check", "設定・分割・カタログを学習前に確認"),
     ):
@@ -53,7 +53,7 @@ def parser():
         sub.add_argument("--ids", choices=CATALOGUES, help="Semantic ID の種類")
         sub.add_argument("--semantic-ids", metavar="JSONL", help="使用する Semantic ID のファイル")
         if command != "train":
-            sub.add_argument("--min-history", type=int, help="test の最低先行曲数")
+            sub.add_argument("--min-history", type=int, help="test 集計時の最低先行曲数。予測は常に先行1曲から")
     ids = commands.add_parser("ids", help="埋め込みを再利用または生成し、Semantic ID を作成")
     config_option(ids)
     catalogue_options(ids)
@@ -94,10 +94,10 @@ def main():
         if result["failed"]:
             cli.exit(1, f'{result["failed"]} 条件で失敗しました。各条件の run.log を確認してください。\n')
     elif args.command in ("run", "evaluate") and len(result) > 1:
-        columns = [key for key in next(iter(result.values())) if key == "users" or "@" in key]
+        columns = [key for key in next(iter(result.values())) if key in ("users", "queries") or "@" in key]
         print(f"{'model':20}" + "".join(f"{key:>12}" for key in columns))
         for model, row in result.items():
-            values = [str(row[k]) if k == "users" else f"{row[k]:.6f}" for k in columns]
+            values = [str(row[k]) if k in ("users", "queries") else f"{row[k]:.6f}" for k in columns]
             print(f"{model:20}" + "".join(f"{value:>12}" for value in values))
     else:
         print(json.dumps(result, indent=2, ensure_ascii=False))

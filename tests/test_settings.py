@@ -11,7 +11,7 @@ import yaml
 
 from main import load_plan, parser
 from script import experiment
-from script.common import IDS, SPLIT, config, digest
+from script.common import IDS, SPLIT, config, digest, records
 from script.history import Split, prepare
 
 
@@ -113,17 +113,25 @@ ks: [1, 2]
 tiger: {beam_size: 3}
 """)
             self.assertEqual(plan.id_file, ids)
-            self.assertEqual(experiment.run("check", plan)["test"], {"1": 1, "2": 1})
-            results = experiment.run("run", plan)
+            self.assertEqual(experiment.run("check", plan)["test"], {"1": 2, "2": 1})
+            with patch("script.evaluation.records", wraps=records) as reads:
+                results = experiment.run("run", plan)
+                self.assertEqual(reads.call_count, 2)
             self.assertEqual(train.call_count, 2)
             self.assertEqual(len(results), 4)
+            self.assertEqual(results["tiger/min1"]["queries"], 2)
+            self.assertEqual(results["tiger/min2"]["queries"], 1)
             self.assertEqual(results["tiger/min1"]["checkpoint_sha256"],
                              results["tiger/min2"]["checkpoint_sha256"])
             folder = self.root / "runs/small/custom" / digest(ids)[:16] / "tiger"
             snapshot = folder / "min2/config.yaml"
             self.assertEqual(yaml.safe_load(snapshot.read_text(encoding="utf-8"))["min_history"], 2)
             replay = load_plan(parser().parse_args(["evaluate", "-c", str(snapshot)]))
-            self.assertEqual(experiment.run("evaluate", replay)["tiger"], results["tiger/min2"])
+            with patch("script.tasks.Task.rank", side_effect=AssertionError("unexpected inference")):
+                self.assertEqual(experiment.run("evaluate", replay)["tiger"], results["tiger/min2"])
+                predictions = experiment.run("predict", plan)
+                self.assertEqual(set(predictions), {"tiger", "sasrec"})
+                self.assertEqual(predictions["tiger"]["queries"], 2)
             self.assertEqual(train.call_count, 2)
             self.assertEqual(digest(data), original)
             self.assertEqual(Split.load(data, plan.sections["experiment"]).history(3), [3])

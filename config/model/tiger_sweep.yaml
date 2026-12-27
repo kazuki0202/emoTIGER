@@ -22,7 +22,11 @@ tiger:
 sweep:
   learning_rate: [0.001, 0.0005]
   architecture:
-    dropout: [0.1, 0.2]
+    nhead: [8,16]
+    d_model: [128, 256]
+    num_encoder_layers: [4,8]
+    num_decoder_layers: [4,8]
+    dim_feedforward: [1024, 2048]
 
 # 条件を個別に指定する場合は、上の sweep 全体を次の内容に置き換える。
 # sweep:

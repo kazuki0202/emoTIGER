@@ -36,9 +36,14 @@ type "output\recommendations\lr_dropout\comparison.csv"
 REM 2b-2 の学習済みモデルで評価だけをやり直し、同じ comparison.csv を更新する場合
 python main.py evaluate -c tiger_sweep --jobs 2 --output "output\recommendations\lr_dropout"
 
-REM 2c. Qwen + OpenAI で4モデルを比較。入力上限は20曲。test の最低先行曲数は1・5・10曲。
+REM 2c. Qwen + OpenAI で4モデルを比較。旧 history10 と分けて history10_all に保存する。
+REM 先行1曲から全件で学習・検証・予測。入力上限は20曲。test で1・5・10曲以上を集計する。
 python main.py check -c history10
 python main.py run -c history10
+
+REM 各モデルの predictions.jsonl を再利用し、7曲以上の全件を追加集計する例
+python main.py evaluate -c history10 --min-history 7
+type "output\recommendations\history10_all\qwen\openai\p5\min7\evaluation.json"
 
 REM 旧チェックポイントとは出力先を分けて TIGER だけ再実行する場合
 python main.py check tiger -c history10 --name history10_fp32
@@ -72,7 +77,7 @@ python main.py run sasrec
 python main.py run gru4rec
 python main.py run p5
 
-REM 5. 学習済みモデルで、test の先行曲が5曲以上になる最初の1件を選び直す
+REM 5. 保存済みの予測から、test の先行曲が5曲以上の全件を集計する
 python main.py evaluate tiger --min-history 5
 type ".\output\recommendations\default\qwen\flant5xl\tiger\min5\evaluation.json"
 

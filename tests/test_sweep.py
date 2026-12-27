@@ -116,6 +116,7 @@ sweep:
             score = json.loads(target.read_text(encoding="utf-8"))
             self.assertEqual(score["checkpoint_sha256"], digest(folder / "best.pt"))
             self.assertEqual(float(row["users"]), score["users"])
+            self.assertEqual(int(row["queries"]), score["queries"])
             self.assertEqual(row["baseline"], "reference")
             reference = rows[int(row["min_history"]) - 1]
             for key in ("Recall@1", "Recall@2", "NDCG@1", "NDCG@2"):

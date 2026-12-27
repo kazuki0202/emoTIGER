@@ -25,6 +25,20 @@ python main.py run tiger
 
 [コマンド.txt](コマンド.txt) に4モデルの比較、最低履歴長の変更、分割や Semantic ID の再作成方法をまとめています。[実験条件と移行内容](docs/実験条件.md) でデータ件数と評価方法を確認できます。
 
+## 次曲を全件予測してから履歴長で絞り込む
+
+train・validation・test は、同じセッションに先行曲が1曲以上ある全件が対象です。例えば test で A から G まで順に聴いた場合、A から B、AB から C、最後は ABCDEF から G を予測します。入力に使うのはその時点までに実際に聴いた曲です。
+
+各モデルの `predictions.jsonl` に全件を保存します。次の例では、1・5・10曲以上の評価を行った後、同じ予測を使って7曲以上の結果を追加します。各予測を1件として平均します。
+
+```cmd
+python main.py check -c history10
+python main.py run -c history10
+python main.py evaluate -c history10 --min-history 7
+```
+
+`history10.yaml` の新しい保存先は `output/recommendations/history10_all/qwen/openai/` です。旧 `history10` の予測には各ユーザーの最初の対象曲しかありません。validation の対象も変わったため、新方式では学習から実行します。既存の分割ファイルと Semantic ID は再利用できます。
+
 ## YAML で条件を切り替える
 
 [tiger_template.yaml](config/model/tiger_template.yaml) に、旧実験の TIGER のパラメータと現行の次曲評価条件をまとめています。Qwen と FLAN-T5-XL の Semantic ID を使い、同じセッションの直近20曲までを入力します。test では先行1曲から対象にします。
@@ -93,7 +107,7 @@ sweep:
 | `data/sequences/temporal.npz` | 共通分割とセッション内の入力範囲 |
 | `script/models/` | 推薦モデルと負例サンプリング |
 | `script/` | 前処理、学習、予測、評価 |
-| `output/recommendations/<実験名>/<入力>/<埋め込み>/<モデル>/` | 学習結果と最低履歴長別の予測・指標 |
+| `output/recommendations/<実験名>/<入力>/<埋め込み>/<モデル>/` | 学習結果、全件の予測、最低履歴長別の指標 |
 | `old/<旧フォルダ名>/` | 元の生成ログや旧形式の ID など |
 
 入力は `qwen`、`gemma`、`voxtral` または `metadata` です。`output` には実験の入力も含まれます。学習結果だけを整理する場合は `output/recommendations` を対象にしてください。

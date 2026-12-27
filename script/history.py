@@ -95,11 +95,12 @@ class Split:
             raise ValueError("Minimum history must be at least 1")
         if split == "train":
             return np.flatnonzero((self.period == 0) & (self.right > self.left))
-        period = {"validation": 1, "test": 2}[split]
-        valid = np.flatnonzero((self.period == period) & (self.right - self.left >= minimum))
-        if not len(valid):
-            return valid
-        return valid[np.r_[True, np.diff(self.user[valid]) != 0]]
+        if split == "validation":
+            return np.flatnonzero((self.period == 1) & (self.right > self.left))
+        if split != "test":
+            raise ValueError(f"Unknown split: {split}")
+        # Apply the test threshold before truncating the model input window.
+        return np.flatnonzero((self.period == 2) & (self.right - self.left >= minimum))
 
     def history(self, pos):
         end = self.right[pos]

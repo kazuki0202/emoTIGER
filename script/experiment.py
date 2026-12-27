@@ -66,7 +66,7 @@ def execute(command, method, cfg, folder, data, minimum=1):
     if cfg["batch_size"] < 1 or cfg.get("negatives", 1) < 1:
         raise ValueError("Batch size and negative count must be positive")
     adjustable = {"epochs", "patience", "device", "ks", "beam_size"}
-    identity = {"method": method, **inputs,
+    identity = {"method": method, **inputs, "validation_targets": "all_session_next_tracks_v1",
                 "training": {key: value for key, value in cfg.items() if key not in adjustable}}
     if method == "p5":
         identity["prompts"] = {p.name: digest(p) for p in PROMPTS.glob("p5_*.txt")}
@@ -87,11 +87,13 @@ def run_model(command, plan, method, folder, data):
         plan.save(folder, method)
         if command == "train":
             return report, {method: report}
+    if command == "predict":
+        return report, {method: execute("predict", method, cfg, folder, data)}
+    scores = execute("evaluate", method, cfg, folder, data, plan.minimums)
     results = {}
-    for minimum in plan.minimums:
+    for minimum, score in scores.items():
         label = method if len(plan.minimums) == 1 else f"{method}/min{minimum}"
-        stage = "evaluate" if command == "run" else command
-        results[label] = execute(stage, method, cfg, folder, data, minimum)
+        results[label] = score
         plan.save(folder / f"min{minimum}", method, minimum)
     return report, results
 
@@ -120,8 +122,9 @@ def run(command, plan, output=None, jobs=1):
                 "tracks": len(catalog.track_to_codes), "levels": catalog.level_sizes,
                 "users": len(split.users), "train": len(split.targets("train")),
                 "validation": len(split.targets("validation")),
+                "test_predictions": len(split.targets("test")),
                 "test": next(iter(counts.values())) if len(counts) == 1 else counts}
-    if command != "train" and not all(counts.values()):
+    if command not in ("train", "predict") and not all(counts.values()):
         raise ValueError(f"No eligible test users for one or more history lengths: {counts}")
     if plan.variants:
         from .sweep import compare

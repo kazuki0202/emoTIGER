@@ -1,4 +1,6 @@
 # 既定の設定から変更する項目だけを書く。name 省略時はファイル名が実験名になる。
+# 旧方式（ユーザーごとに1件）の結果と保存先を分ける。
+name: history10_all
 models: [tiger, sasrec, p5, gru4rec]
 summary: qwen
 embedding: openai

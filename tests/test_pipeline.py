@@ -65,26 +65,49 @@ class HistoryTest(Fixture):
         self.assertEqual(s.history(1), [1])
         self.assertEqual(s.history(2), [1])
         self.assertEqual(s.history(5), [])
-        self.assertEqual(s.targets("validation").tolist(), [3])
+        self.assertEqual(s.targets("validation").tolist(), [3, 4])
         self.assertEqual(s.history(3), [1, 2, 3])
-        self.assertEqual(s.targets("test").tolist(), [7, 11])
+        self.assertEqual(s.targets("test").tolist(), [7, 8, 9, 11, 12])
         self.assertEqual(s.history(7), [1])
-        self.assertEqual(s.targets("test", 2).tolist(), [8, 12])
+        self.assertEqual(s.targets("test", 2).tolist(), [8, 9, 12])
         self.assertEqual(s.history(8), [1, 2])
         self.assertEqual(s.history(12), [4, 3])
         self.assertFalse(len(s.targets("test", 4)))
         s.settings["max_history"] = 2
         self.assertEqual(s.history(3), [2, 3])
 
+    def test_every_observed_prefix(self):
+        tracks = "ABCDEFG"
+        (self.root / "id_information.csv").write_text("id\n" + "\n".join(tracks), encoding="utf-8")
+        (self.root / "listening_history.csv").write_text(
+            "user,song,timestamp\n" + "".join(
+                f"u,{track},2019-0{month}-02 12:0{i}\n"
+                for month in (1, 2, 3) for i, track in enumerate(tracks)
+            ), encoding="utf-8",
+        )
+        path = self.root / "prefixes.npz"
+        report = prepare(self.root, path)
+        self.assertEqual(report["examples"], {"train": 6, "validation": 6, "test": 6})
+        s = Split.load(path)
+        for period in ("train", "validation", "test"):
+            pairs = [("".join(tracks[i-1] for i in s.history(p)), tracks[s.item[p]-1])
+                     for p in s.targets(period)]
+            self.assertEqual(pairs, [(tracks[:i], tracks[i]) for i in range(1, 7)])
+        s.settings["max_history"] = 2
+        self.assertEqual([s.history(p) for p in s.targets("test", 5)], [[4, 5], [5, 6]])
+
     def test_metrics_and_query_alignment(self):
         s = self.split
         pos = s.targets("test")
         predictions = [{**query(s, p), "recommendations": ["B", "C"]} for p in pos]
         metrics = score(s, pos, predictions, [1, 2])
-        self.assertEqual(metrics["Recall@1"], 0.5)
-        self.assertEqual(metrics["Recall@2"], 1.0)
-        self.assertAlmostEqual(metrics["NDCG@2"], (1 + 1 / math.log2(3)) / 2)
+        self.assertEqual((metrics["users"], metrics["queries"]), (2, 5))
+        self.assertEqual(metrics["Recall@1"], 2 / 5)
+        self.assertEqual(metrics["Recall@2"], 4 / 5)
+        self.assertAlmostEqual(metrics["NDCG@2"], (2 + 2 / math.log2(3)) / 5)
         self.assertEqual(metrics["user_groups"]["new"]["users"], 1)
+        self.assertEqual(metrics["user_groups"]["new"]["queries"], 2)
+        self.assertEqual(metrics["user_groups"]["existing"]["queries"], 3)
         with self.assertRaises(ValueError):
             score(s, pos, reversed(predictions), [1, 2])
         predictions[0]["recommendations"] = ["A", "A"]
@@ -121,12 +144,19 @@ class TrainingTest(Fixture):
         cfg = {**config("experiment"), **config(method), "epochs": 1, "device": "cpu",
                "ks": [1, 2], "batch_size": 2, "beam_size": 4}
         folder = self.root / method
-        result = execute("run", method, cfg, folder, self.data)
-        self.assertEqual(result["users"], 2)
+        result = execute("run", method, cfg, folder, self.data, minimum=2)
+        self.assertEqual((result["users"], result["queries"]), (2, 3))
         before = digest(folder / "best.pt")
-        report = execute("evaluate", method, cfg, folder, self.data, minimum=2)
+        predictions = folder / "predictions.jsonl"
+        self.assertEqual([r["position"] for r in records(predictions)], [7, 8, 9, 11, 12])
+        with patch.object(Task, "rank", side_effect=AssertionError("unexpected inference")):
+            report = execute("evaluate", method, cfg, folder, self.data, minimum=3)
+            all_rows = execute("evaluate", method, cfg, folder, self.data)
+        self.assertEqual((report["users"], report["queries"]), (1, 1))
         self.assertEqual(report["checkpoint_sha256"], before)
-        self.assertEqual([r["position"] for r in records(folder / "min2/predictions.jsonl")], [8, 12])
+        self.assertEqual(all_rows["queries"], 5)
+        self.assertEqual(list(folder.rglob("predictions.jsonl")), [predictions])
+        self.assertEqual(json.loads((folder / "predictions.json").read_text())["settings"]["min_history"], 1)
         self.assertEqual(execute("train", method, cfg, folder, self.data)["epochs"], 1)
         cfg["epochs"] = 2
         self.assertEqual(execute("train", method, cfg, folder, self.data)["epochs"], 2)
@@ -135,6 +165,19 @@ class TrainingTest(Fixture):
 
     def test_tiger(self):
         self.exercise("tiger")
+
+    def test_legacy_checkpoint_cannot_resume_or_predict(self):
+        cfg = {**config("experiment"), **config("tiger"), "epochs": 1, "device": "cpu"}
+        folder = self.root / "tiger"
+        execute("train", "tiger", cfg, folder, self.data)
+        for name in ("best.pt", "last.pt"):
+            state = torch.load(folder / name, map_location="cpu", weights_only=True)
+            del state["identity"]["validation_targets"]
+            torch.save(state, folder / name)
+        for command in ("train", "predict", "evaluate"):
+            with self.subTest(command=command), self.assertRaisesRegex(ValueError, "validation targets"):
+                execute(command, "tiger", cfg, folder, self.data)
+        self.assertFalse((folder / "predictions.jsonl").exists())
 
     def test_tiger_nonfinite_loss_preserves_last_good_epoch(self):
         folder = self.root / "tiger"
