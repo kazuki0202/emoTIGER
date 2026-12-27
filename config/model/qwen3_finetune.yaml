@@ -1,0 +1,21 @@
+# python finetune.py run 専用。分割と評価指標は experiment.yaml を継承する。
+summary: qwen
+embedding: flant5xl
+min_history: 1
+
+experiment:
+  epochs: 3
+  patience: 2
+  device: auto
+
+qwen3:
+  model: Qwen/Qwen3-1.7B
+  revision: 8d4744f9e13072f4920c326350fa81eedb74eae9
+  batch_size: 8
+  gradient_accumulation_steps: 16  # 1回の更新は最大128件
+  gradient_checkpointing: true
+  learning_rate: 0.00001
+  optimizer: adamw                # adamw / adafactor
+  precision: auto                 # CUDA で対応時に bf16、ほかは fp32
+  prediction_batch_size: 4        # ビーム展開前の履歴数
+  beam_size: 50

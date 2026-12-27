@@ -38,13 +38,15 @@ def _device(device: str, method: str) -> torch.device:
 
 def load_data(plan, verified=None):
     """Prepare once in the parent. Workers must load the exact same files."""
-    path = plan.id_file
+    return load_inputs(plan.split_path, plan.sections["experiment"], plan.id_file, verified)
+
+
+def load_inputs(split_path, cfg, path, verified=None):
     if not path.is_file():
         raise ValueError(f"Missing Semantic IDs at {path}. Run ids with the same config and catalogue.")
-    cfg = plan.sections["experiment"]
-    if verified is None and not plan.split_path.exists():
-        prepare(path=plan.split_path, cfg=cfg)
-    split = Split.load(plan.split_path, cfg=cfg)
+    if verified is None and not split_path.exists():
+        prepare(path=split_path, cfg=cfg)
+    split = Split.load(split_path, cfg=cfg)
     if verified is None:
         for filename, key in (("listening_history.csv", "history_sha256"),
                               ("id_information.csv", "catalogue_sha256")):
@@ -53,7 +55,7 @@ def load_data(plan, verified=None):
     catalog = SemanticCatalog.load(path)
     if set(split.tracks.tolist()) != catalog.track_to_codes.keys():
         raise ValueError("Semantic IDs must cover exactly the tracks in the shared split")
-    inputs = {"split_sha256": digest(plan.split_path), "semantic_ids_sha256": digest(path)}
+    inputs = {"split_sha256": digest(split_path), "semantic_ids_sha256": digest(path)}
     if verified is not None and inputs != verified:
         raise ValueError("Split or Semantic IDs changed during the sweep")
     return split, catalog, inputs

@@ -18,8 +18,8 @@ def save_checkpoint(path, state):
         torch.save(state, stream)
 
 
-def load_checkpoint(path, identity):
-    state = torch.load(path, map_location="cpu", weights_only=True)
+def load_checkpoint(path, identity, *, mmap=False):
+    state = torch.load(path, map_location="cpu", weights_only=True, mmap=mmap)
     if state["identity"].get("validation_targets") != identity.get("validation_targets"):
         raise ValueError(f"Different validation targets in {path}. "
                          "Train on all eligible next tracks with a new --name.")

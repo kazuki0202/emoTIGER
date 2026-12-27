@@ -68,6 +68,24 @@ REM 3a. 要約モデルを切り替えて TIGER を学習・評価する場合
 python main.py run tiger --summary gemma
 python main.py run tiger --summary voxtral
 
+REM 3b. 事前学習済み Qwen3-1.7B の全パラメータを更新して次曲推薦。3 と同じ分割・Semantic ID。
+REM check でデバイスと対象件数を確認。初回の学習で重みを取得する。大容量 GPU を推奨。
+python finetune.py check
+python finetune.py run
+type "output\finetune\qwen3_finetune\qwen\flant5xl\min1\evaluation.json"
+
+REM 保存済み予測から先行5曲以上を再集計
+python finetune.py evaluate --min-history 5
+type "output\finetune\qwen3_finetune\qwen\flant5xl\min5\evaluation.json"
+
+REM 3b-1. 設定を変えて段階ごとに実行する場合。コピー先のファイル名で結果を分ける。
+copy /-Y "config\model\qwen3_finetune.yaml" "config\model\qwen3_trial01.yaml"
+notepad "config\model\qwen3_trial01.yaml"
+python finetune.py check -c qwen3_trial01
+python finetune.py train -c qwen3_trial01
+python finetune.py predict -c qwen3_trial01
+python finetune.py evaluate -c qwen3_trial01
+
 REM 4. 同じ条件で4モデルを比較。完了済みの学習は再利用する。
 REM P5 の重みが手元にない場合は初回にダウンロードする。
 python main.py run all

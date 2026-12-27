@@ -65,6 +65,17 @@ def score(split, positions, predictions, ks):
 
 
 def test_model(folder, identity, method, cfg, split, catalog, device, minimum, predict_only=False):
+    def rank(positions):
+        state = load_checkpoint(folder / "best.pt", identity)
+        task = Task(method, cfg, split, catalog, device, state.get("p5_config"))
+        task.model.load_state_dict(state["model"])
+        return task.rank(positions)
+
+    return evaluate_predictions(folder, identity, cfg, split, rank, minimum, predict_only)
+
+
+def evaluate_predictions(folder, identity, cfg, split, rank, minimum, predict_only=False):
+    """Load a model via rank(positions) only on a prediction cache miss."""
     minimums = [minimum] if isinstance(minimum, int) else minimum
     positions = split.targets("test")
     if not len(positions) or min(minimums) < 1:
@@ -79,11 +90,8 @@ def test_model(folder, identity, method, cfg, split, catalog, device, minimum, p
                 "top_k": max(cfg["ks"]), "beam_size": cfg.get("beam_size")}
     if (not predictions.exists() or cached.get("settings") != settings
             or cached.get("sha256") != digest(predictions)):
-        state = load_checkpoint(best, identity)
-        task = Task(method, cfg, split, catalog, device, state.get("p5_config"))
-        task.model.load_state_dict(state["model"])
         with atomic(predictions) as stream:
-            for pos, ranking in zip(positions, task.rank(positions), strict=True):
+            for pos, ranking in zip(positions, rank(positions), strict=True):
                 stream.write(json.dumps({**query(split, pos), "recommendations": ranking}) + "\n")
         save_json(manifest, {"settings": settings, "sha256": digest(predictions)})
     if predict_only:

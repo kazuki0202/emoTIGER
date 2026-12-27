@@ -313,6 +313,14 @@ def resolve_sections(defaults, data, methods):
     return resolved
 
 
+def split_file(experiment, defaults):
+    # Changing the input window alone does not change the shared archive.
+    split = {k: experiment[k] for k in ("session_minutes", "validation_start", "test_start")}
+    if any(v != defaults[k] for k, v in split.items()):
+        return SPLIT.with_name(f"temporal-{fingerprint(split)}.npz")
+    return SPLIT
+
+
 def load_plan(args):
     path, data = read_config(args.config) if args.config else (None, {})
     defaults = {s: config("summary" if s == "summarize" else s) for s in SECTIONS}
@@ -341,13 +349,7 @@ def load_plan(args):
         for method in methods:
             validate_model(method, resolved[method], experiment)
 
-    # The history window is applied when reading the split. Only grouping and
-    # period boundaries affect the saved arrays.
-    split_keys = ("session_minutes", "validation_start", "test_start")
-    split = {k: experiment[k] for k in split_keys}
-    split_path = SPLIT
-    if any(v != defaults["experiment"][k] for k, v in split.items()):
-        split_path = SPLIT.with_name(f"temporal-{fingerprint(split)}.npz")
+    split_path = split_file(experiment, defaults["experiment"])
 
     # Only regenerate the affected stage and its dependents.
     variant = {}

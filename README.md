@@ -25,6 +25,27 @@ python main.py run tiger
 
 [コマンド.txt](コマンド.txt) に4モデルの比較、最低履歴長の変更、分割や Semantic ID の再作成方法をまとめています。[実験条件と移行内容](docs/実験条件.md) でデータ件数と評価方法を確認できます。
 
+## Qwen3-1.7B をフルファインチューニングする
+
+次曲推薦の比較用に、事前学習済みの [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/commit/8d4744f9e13072f4920c326350fa81eedb74eae9) を専用の [finetune.py](finetune.py) で学習します。TIGER は従来どおり `python main.py run tiger` で初期値から学習できます。`python main.py run all` は従来の4モデルだけを実行します。
+
+```cmd
+cd /d "C:\Users\kazuk\lab\emoTIGER"
+python finetune.py check
+python finetune.py run
+type "output\finetune\qwen3_finetune\qwen\flant5xl\min1\evaluation.json"
+```
+
+`check` は重みを取得せず、分割・曲集合・実行デバイス・実効バッチサイズを確認します。初回の学習でモデルを取得します。感情要約用の Qwen3-Omni と次曲予測用の Qwen3-1.7B は別のモデルです。`--summary` と `--embedding` は既存の Semantic ID を選びます。
+
+- **入力と正解**　TIGER と同じ Semantic ID の各階層に専用トークンを割り当て、Qwen3 の語彙に追加します。同一セッションの直近20曲までを時系列順に並べ、区切りの後で次の1曲を生成します。損失は正解曲のコードだけで計算し、埋め込みを含む全パラメータを更新します。
+- **学習と選択**　train の全例で学習し、各エポックで validation 全件の平均損失を比較します。最良の重みを `best.pt`、再開用の重みと最適化状態を `last.pt` に保存します。同じ設定で再実行すると完了したエポックから再開します。
+- **予測と集計**　最良の重みでカタログ内の曲に限定したビーム探索を行います。test は先行1曲から全件を `predictions.jsonl` に保存します。`python finetune.py evaluate --min-history 5` は同じ予測から、入力を20曲に切り詰める前の履歴が5曲以上の例を集計します。
+
+[専用設定](config/model/qwen3_finetune.yaml) の既定は最大3エポック、学習率 `1e-5`、AdamW、8件ずつ16回の勾配累積です。対応する CUDA 環境では学習の一部に BF16 を使います。FP32 の重み、勾配、AdamW の状態だけで概算約27 GB を使い、さらに中間結果のメモリが必要です。保存先には一時ファイルを含めて約50 GB 以上の空きを見込んでください。
+
+GPU メモリが不足する場合は設定をコピーして `qwen3.batch_size` を下げ、`gradient_accumulation_steps` を増やすと実効バッチサイズを維持できます。`optimizer: adafactor` で最適化状態を小さくする方法もあります。予測時のメモリは `prediction_batch_size` で調整できます。学習条件を変えるときは別の設定ファイル名か `--name` を使います。実行例は [コマンド.txt](コマンド.txt) の 3b にあります。
+
 ## 次曲を全件予測してから履歴長で絞り込む
 
 train・validation・test は、同じセッションに先行曲が1曲以上ある全件が対象です。例えば test で A から G まで順に聴いた場合、A から B、AB から C、最後は ABCDEF から G を予測します。入力に使うのはその時点までに実際に聴いた曲です。
