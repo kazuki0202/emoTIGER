@@ -8,3 +8,4 @@ data/
 output/
 old/
 *.pt
+nohup.out

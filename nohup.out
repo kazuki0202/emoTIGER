@@ -3,3 +3,707 @@ tiger  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/
   self.encoder = TransformerEncoder(
 usage: main.py [-h] [-c YAML] command ...
 main.py: error: Non-finite validation loss
+tiger  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/openai/tiger
+usage: main.py [-h] [-c YAML] command ...
+main.py: error: Different split, catalogue or model settings in /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/openai/tiger/last.pt. Use a new run with --name.
+tiger  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/openai/tiger
+usage: main.py [-h] [-c YAML] command ...
+main.py: error: Different split, catalogue or model settings in /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/openai/tiger/last.pt. Use a new run with --name.
+tiger  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/openai/tiger
+/home/ichihara/.local/lib/python3.11/site-packages/torch/nn/modules/transformer.py:143: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.encoder = TransformerEncoder(
+tiger device=cuda dtype=torch.float32 lr=0.001
+Epoch 1/50  validation_loss=2.224765  best_epoch=1  patience=0/5  epoch_seconds=348.6
+Epoch 2/50  validation_loss=2.129719  best_epoch=2  patience=0/5  epoch_seconds=348.2
+Epoch 3/50  validation_loss=2.077961  best_epoch=3  patience=0/5  epoch_seconds=349.4
+Epoch 4/50  validation_loss=2.0459  best_epoch=4  patience=0/5  epoch_seconds=349.1
+Epoch 5/50  validation_loss=2.028668  best_epoch=5  patience=0/5  epoch_seconds=350.0
+Epoch 6/50  validation_loss=2.006073  best_epoch=6  patience=0/5  epoch_seconds=348.6
+Epoch 7/50  validation_loss=1.994874  best_epoch=7  patience=0/5  epoch_seconds=348.3
+Epoch 8/50  validation_loss=1.981944  best_epoch=8  patience=0/5  epoch_seconds=348.1
+Epoch 9/50  validation_loss=1.971778  best_epoch=9  patience=0/5  epoch_seconds=350.0
+Epoch 10/50  validation_loss=1.965225  best_epoch=10  patience=0/5  epoch_seconds=348.2
+Epoch 11/50  validation_loss=1.957986  best_epoch=11  patience=0/5  epoch_seconds=347.8
+Epoch 12/50  validation_loss=1.95557  best_epoch=12  patience=0/5  epoch_seconds=348.2
+Epoch 13/50  validation_loss=1.950879  best_epoch=13  patience=0/5  epoch_seconds=347.6
+Epoch 14/50  validation_loss=1.942005  best_epoch=14  patience=0/5  epoch_seconds=349.1
+Epoch 15/50  validation_loss=1.941332  best_epoch=15  patience=0/5  epoch_seconds=348.9
+Epoch 16/50  validation_loss=1.931482  best_epoch=16  patience=0/5  epoch_seconds=349.1
+Epoch 17/50  validation_loss=1.935507  best_epoch=16  patience=1/5  epoch_seconds=349.3
+Epoch 18/50  validation_loss=1.930579  best_epoch=18  patience=0/5  epoch_seconds=348.2
+Epoch 19/50  validation_loss=1.9213  best_epoch=19  patience=0/5  epoch_seconds=349.9
+Epoch 20/50  validation_loss=1.92435  best_epoch=19  patience=1/5  epoch_seconds=348.4
+Epoch 21/50  validation_loss=1.916932  best_epoch=21  patience=0/5  epoch_seconds=348.1
+Epoch 22/50  validation_loss=1.914877  best_epoch=22  patience=0/5  epoch_seconds=348.6
+Epoch 23/50  validation_loss=1.916437  best_epoch=22  patience=1/5  epoch_seconds=350.7
+Epoch 24/50  validation_loss=1.90848  best_epoch=24  patience=0/5  epoch_seconds=353.4
+Epoch 25/50  validation_loss=1.909168  best_epoch=24  patience=1/5  epoch_seconds=352.8
+Epoch 26/50  validation_loss=1.907936  best_epoch=26  patience=0/5  epoch_seconds=352.2
+Epoch 27/50  validation_loss=1.902825  best_epoch=27  patience=0/5  epoch_seconds=352.7
+Epoch 28/50  validation_loss=1.899914  best_epoch=28  patience=0/5  epoch_seconds=353.1
+Epoch 29/50  validation_loss=1.89747  best_epoch=29  patience=0/5  epoch_seconds=353.2
+Epoch 30/50  validation_loss=1.896112  best_epoch=30  patience=0/5  epoch_seconds=353.4
+Epoch 31/50  validation_loss=1.893037  best_epoch=31  patience=0/5  epoch_seconds=353.6
+Epoch 32/50  validation_loss=1.895821  best_epoch=31  patience=1/5  epoch_seconds=348.8
+Epoch 33/50  validation_loss=1.89381  best_epoch=31  patience=2/5  epoch_seconds=351.0
+Epoch 34/50  validation_loss=1.890834  best_epoch=34  patience=0/5  epoch_seconds=350.5
+Epoch 35/50  validation_loss=1.890939  best_epoch=34  patience=1/5  epoch_seconds=348.5
+Epoch 36/50  validation_loss=1.893147  best_epoch=34  patience=2/5  epoch_seconds=349.0
+Epoch 37/50  validation_loss=1.892006  best_epoch=34  patience=3/5  epoch_seconds=345.4
+Epoch 38/50  validation_loss=1.889076  best_epoch=38  patience=0/5  epoch_seconds=349.8
+Epoch 39/50  validation_loss=1.893592  best_epoch=38  patience=1/5  epoch_seconds=350.3
+Epoch 40/50  validation_loss=1.888306  best_epoch=40  patience=0/5  epoch_seconds=346.7
+Epoch 41/50  validation_loss=1.88831  best_epoch=40  patience=1/5  epoch_seconds=347.5
+Epoch 42/50  validation_loss=1.884692  best_epoch=42  patience=0/5  epoch_seconds=350.0
+Epoch 43/50  validation_loss=1.881493  best_epoch=43  patience=0/5  epoch_seconds=350.0
+Epoch 44/50  validation_loss=1.884101  best_epoch=43  patience=1/5  epoch_seconds=349.0
+Epoch 45/50  validation_loss=1.876291  best_epoch=45  patience=0/5  epoch_seconds=349.7
+Epoch 46/50  validation_loss=1.879065  best_epoch=45  patience=1/5  epoch_seconds=351.4
+Epoch 47/50  validation_loss=1.872734  best_epoch=47  patience=0/5  epoch_seconds=352.8
+Epoch 48/50  validation_loss=1.873971  best_epoch=47  patience=1/5  epoch_seconds=354.2
+Epoch 49/50  validation_loss=1.869439  best_epoch=49  patience=0/5  epoch_seconds=349.5
+Epoch 50/50  validation_loss=1.879195  best_epoch=49  patience=1/5  epoch_seconds=348.1
+/home/ichihara/.local/lib/python3.11/site-packages/torch/nn/modules/transformer.py:143: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.encoder = TransformerEncoder(
+sasrec  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/openai/sasrec
+sasrec device=cuda dtype=torch.float16 lr=0.001
+Epoch 1/50  validation_loss=9.474127  best_epoch=1  patience=0/5  epoch_seconds=147.6
+Epoch 2/50  validation_loss=9.231676  best_epoch=2  patience=0/5  epoch_seconds=139.4
+Epoch 3/50  validation_loss=9.423879  best_epoch=2  patience=1/5  epoch_seconds=139.8
+Epoch 4/50  validation_loss=10.44036  best_epoch=2  patience=2/5  epoch_seconds=137.4
+Epoch 5/50  validation_loss=11.47083  best_epoch=2  patience=3/5  epoch_seconds=138.1
+Epoch 6/50  validation_loss=12.81996  best_epoch=2  patience=4/5  epoch_seconds=139.5
+Epoch 7/50  validation_loss=13.59664  best_epoch=2  patience=5/5  epoch_seconds=138.6  early stopping
+gru4rec  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/openai/gru4rec
+gru4rec device=cuda dtype=torch.float16 lr=0.001
+Epoch 1/50  validation_loss=11.33908  best_epoch=1  patience=0/5  epoch_seconds=124.8
+Epoch 2/50  validation_loss=11.25154  best_epoch=2  patience=0/5  epoch_seconds=120.8
+Epoch 3/50  validation_loss=11.21445  best_epoch=3  patience=0/5  epoch_seconds=125.6
+Epoch 4/50  validation_loss=11.17239  best_epoch=4  patience=0/5  epoch_seconds=123.0
+Epoch 5/50  validation_loss=11.16513  best_epoch=5  patience=0/5  epoch_seconds=126.3
+Epoch 6/50  validation_loss=11.13622  best_epoch=6  patience=0/5  epoch_seconds=121.5
+Epoch 7/50  validation_loss=11.09188  best_epoch=7  patience=0/5  epoch_seconds=119.7
+Epoch 8/50  validation_loss=11.11381  best_epoch=7  patience=1/5  epoch_seconds=119.3
+Epoch 9/50  validation_loss=11.10287  best_epoch=7  patience=2/5  epoch_seconds=123.7
+Epoch 10/50  validation_loss=11.06424  best_epoch=10  patience=0/5  epoch_seconds=120.3
+Epoch 11/50  validation_loss=11.08364  best_epoch=10  patience=1/5  epoch_seconds=125.9
+Epoch 12/50  validation_loss=11.07832  best_epoch=10  patience=2/5  epoch_seconds=124.3
+Epoch 13/50  validation_loss=11.08654  best_epoch=10  patience=3/5  epoch_seconds=118.6
+Epoch 14/50  validation_loss=11.04445  best_epoch=14  patience=0/5  epoch_seconds=118.6
+Epoch 15/50  validation_loss=11.07014  best_epoch=14  patience=1/5  epoch_seconds=121.1
+Epoch 16/50  validation_loss=11.04965  best_epoch=14  patience=2/5  epoch_seconds=120.6
+Epoch 17/50  validation_loss=11.07235  best_epoch=14  patience=3/5  epoch_seconds=123.0
+Epoch 18/50  validation_loss=11.06016  best_epoch=14  patience=4/5  epoch_seconds=123.3
+Epoch 19/50  validation_loss=11.057  best_epoch=14  patience=5/5  epoch_seconds=118.5  early stopping
+p5  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/history10/qwen/openai/p5
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 2837.77it/s]
+p5 device=cuda dtype=torch.bfloat16 lr=0.0003
+Epoch 1/50  validation_loss=1.483493  best_epoch=1  patience=0/5  epoch_seconds=7593.0
+Epoch 2/50  validation_loss=1.440695  best_epoch=2  patience=0/5  epoch_seconds=7670.8
+Epoch 3/50  validation_loss=1.411909  best_epoch=3  patience=0/5  epoch_seconds=7715.8
+Epoch 4/50  validation_loss=1.397577  best_epoch=4  patience=0/5  epoch_seconds=7656.4
+Epoch 5/50  validation_loss=1.383068  best_epoch=5  patience=0/5  epoch_seconds=8045.7
+Epoch 6/50  validation_loss=1.385269  best_epoch=5  patience=1/5  epoch_seconds=7578.4
+Epoch 7/50  validation_loss=1.387697  best_epoch=5  patience=2/5  epoch_seconds=7597.2
+Epoch 8/50  validation_loss=1.390844  best_epoch=5  patience=3/5  epoch_seconds=7622.9
+Epoch 9/50  validation_loss=1.384713  best_epoch=5  patience=4/5  epoch_seconds=7596.3
+Epoch 10/50  validation_loss=1.387368  best_epoch=5  patience=5/5  epoch_seconds=7684.3  early stopping
+model                      users    Recall@5      NDCG@5   Recall@10     NDCG@10   Recall@20     NDCG@20
+tiger/min1                  5181    0.099595    0.084374    0.119861    0.090970    0.141285    0.096421
+tiger/min5                  4893    0.134887    0.114352    0.158594    0.122087    0.178418    0.127130
+tiger/min10                 4259    0.134539    0.116802    0.160601    0.125318    0.187133    0.132067
+sasrec/min1                 5181    0.035321    0.019407    0.059641    0.027161    0.089944    0.034801
+sasrec/min5                 4893    0.031065    0.016797    0.056816    0.025084    0.095034    0.034716
+sasrec/min10                4259    0.026062    0.016094    0.049777    0.023777    0.083588    0.032270
+gru4rec/min1                5181    0.127775    0.099483    0.158850    0.109514    0.189153    0.117120
+gru4rec/min5                4893    0.121602    0.090970    0.162477    0.104155    0.207030    0.115464
+gru4rec/min10               4259    0.113407    0.079405    0.159897    0.094518    0.208030    0.106729
+p5/min1                     5181    0.063887    0.053567    0.075854    0.057453    0.088979    0.060741
+p5/min5                     4893    0.137952    0.115467    0.154915    0.121017    0.167995    0.124368
+p5/min10                    4259    0.163653    0.136779    0.187368    0.144479    0.203099    0.148413
+TIGER  conditions=64  jobs=2  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/comparison.csv
+trial_02154fd8a76771fb  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_02154fd8a76771fb/tiger/run.log
+trial_480d944cd79d23b8  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_480d944cd79d23b8/tiger/run.log
+trial_480d944cd79d23b8  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_59ad2ea70bedd4b1  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_59ad2ea70bedd4b1/tiger/run.log
+trial_3ced6b19014358e0  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_3ced6b19014358e0/tiger/run.log
+trial_02154fd8a76771fb  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_59ad2ea70bedd4b1  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_3fc2634e1cea5d9e  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_3fc2634e1cea5d9e/tiger/run.log
+trial_3ced6b19014358e0  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_c398b7d5c28d23cf  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_c398b7d5c28d23cf/tiger/run.log
+trial_3fc2634e1cea5d9e  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_cfd7b3b98d5b6bec  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_cfd7b3b98d5b6bec/tiger/run.log
+trial_c398b7d5c28d23cf  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_11a7957322447d2d  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_11a7957322447d2d/tiger/run.log
+trial_cfd7b3b98d5b6bec  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_0e9b74f0887cfd5d  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_0e9b74f0887cfd5d/tiger/run.log
+trial_11a7957322447d2d  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_1841353d65df8a00  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_1841353d65df8a00/tiger/run.log
+trial_0e9b74f0887cfd5d  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_45b2d0c5f91b96b6  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_45b2d0c5f91b96b6/tiger/run.log
+trial_1841353d65df8a00  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_15f1d565fb6131ea  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_15f1d565fb6131ea/tiger/run.log
+trial_45b2d0c5f91b96b6  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_afe0d371c9857f19  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_afe0d371c9857f19/tiger/run.log
+trial_15f1d565fb6131ea  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_f972832218674c6c  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_f972832218674c6c/tiger/run.log
+trial_afe0d371c9857f19  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_226789e6727009b3  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_226789e6727009b3/tiger/run.log
+trial_f972832218674c6c  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_847449776e96c9ff  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_847449776e96c9ff/tiger/run.log
+trial_226789e6727009b3  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_a03b1e718672fa6e  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_a03b1e718672fa6e/tiger/run.log
+trial_a03b1e718672fa6e  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_93f54af2a0ccae8e  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_93f54af2a0ccae8e/tiger/run.log
+trial_84d04275ae2261a1  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_84d04275ae2261a1/tiger/run.log
+trial_847449776e96c9ff  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_93f54af2a0ccae8e  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_8402e488505624b8  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_8402e488505624b8/tiger/run.log
+trial_84d04275ae2261a1  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_54952fabd78b7500  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_54952fabd78b7500/tiger/run.log
+trial_8402e488505624b8  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_4f9cabbbb6122f95  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_4f9cabbbb6122f95/tiger/run.log
+trial_54952fabd78b7500  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_3b8feab09a0c241b  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_3b8feab09a0c241b/tiger/run.log
+trial_3b8feab09a0c241b  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_efd5e65de4e46036  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_efd5e65de4e46036/tiger/run.log
+trial_5b4cab92968dde6c  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_5b4cab92968dde6c/tiger/run.log
+trial_4f9cabbbb6122f95  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_efd5e65de4e46036  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_f596334725e7c6f6  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_f596334725e7c6f6/tiger/run.log
+trial_5a2104ec9c11084c  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_5a2104ec9c11084c/tiger/run.log
+trial_5b4cab92968dde6c  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_f596334725e7c6f6  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_34f019acf2c24014  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_34f019acf2c24014/tiger/run.log
+trial_4ecdc424bdcd0073  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_4ecdc424bdcd0073/tiger/run.log
+trial_5a2104ec9c11084c  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_4ecdc424bdcd0073  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_bbcbce5efb458baf  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_bbcbce5efb458baf/tiger/run.log
+trial_3ac6d16b0a6f975f  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_3ac6d16b0a6f975f/tiger/run.log
+trial_34f019acf2c24014  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_3ac6d16b0a6f975f  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_66fbce8a01727b01  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_66fbce8a01727b01/tiger/run.log
+trial_d504181498c8f24a  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_d504181498c8f24a/tiger/run.log
+trial_bbcbce5efb458baf  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_d504181498c8f24a  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_87356683506fe8ee  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_87356683506fe8ee/tiger/run.log
+trial_4070405bbaafad71  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_4070405bbaafad71/tiger/run.log
+trial_66fbce8a01727b01  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_4070405bbaafad71  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_9b6ad7749f24085c  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_9b6ad7749f24085c/tiger/run.log
+trial_24a9412e4652bd5f  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_24a9412e4652bd5f/tiger/run.log
+trial_87356683506fe8ee  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_9b6ad7749f24085c  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_5f3bb5aed3c0cfc8  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_5f3bb5aed3c0cfc8/tiger/run.log
+trial_0b1beb22154fd708  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_0b1beb22154fd708/tiger/run.log
+trial_24a9412e4652bd5f  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_5f3bb5aed3c0cfc8  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_82c7ef8de159786a  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_82c7ef8de159786a/tiger/run.log
+trial_6444381b5b346e82  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_6444381b5b346e82/tiger/run.log
+trial_0b1beb22154fd708  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_82c7ef8de159786a  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_2343adde76f37da5  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_2343adde76f37da5/tiger/run.log
+trial_6c833ded0ae4c7a1  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_6c833ded0ae4c7a1/tiger/run.log
+trial_6444381b5b346e82  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_6c833ded0ae4c7a1  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_171d89dcbc3596f1  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_171d89dcbc3596f1/tiger/run.log
+trial_e0084a249eb04a12  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_e0084a249eb04a12/tiger/run.log
+trial_2343adde76f37da5  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_171d89dcbc3596f1  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_ca6f6b2fb4b6f486  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_ca6f6b2fb4b6f486/tiger/run.log
+trial_4fd6ea8114a82bc3  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_4fd6ea8114a82bc3/tiger/run.log
+trial_e0084a249eb04a12  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_ca6f6b2fb4b6f486  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_9001308ab1fa833d  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_9001308ab1fa833d/tiger/run.log
+trial_974602a08f0d569c  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_974602a08f0d569c/tiger/run.log
+trial_4fd6ea8114a82bc3  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_974602a08f0d569c  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_59cbbe8784eba5e8  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_59cbbe8784eba5e8/tiger/run.log
+trial_9001308ab1fa833d  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_2a5dfd6fb18b82d4  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_2a5dfd6fb18b82d4/tiger/run.log
+trial_59cbbe8784eba5e8  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_43f29eea3376fa12  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_43f29eea3376fa12/tiger/run.log
+trial_88bf0df58b62c935  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_88bf0df58b62c935/tiger/run.log
+trial_2a5dfd6fb18b82d4  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_88bf0df58b62c935  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_c38decb08d7d0eaa  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_c38decb08d7d0eaa/tiger/run.log
+trial_43f29eea3376fa12  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_25e053bcf28f0981  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_25e053bcf28f0981/tiger/run.log
+trial_c38decb08d7d0eaa  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_bca736c4f8f783bb  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_bca736c4f8f783bb/tiger/run.log
+trial_25e053bcf28f0981  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_162754faee17975c  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_162754faee17975c/tiger/run.log
+trial_bca736c4f8f783bb  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_85ecba4da6025150  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_85ecba4da6025150/tiger/run.log
+trial_162754faee17975c  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_49892f8f8a451568  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_49892f8f8a451568/tiger/run.log
+trial_49892f8f8a451568  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_c58538eddb8c1cb1  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_c58538eddb8c1cb1/tiger/run.log
+trial_a5872807da9f9516  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_a5872807da9f9516/tiger/run.log
+trial_85ecba4da6025150  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_a5872807da9f9516  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_bec9c70dfeb75ab4  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_bec9c70dfeb75ab4/tiger/run.log
+trial_c58538eddb8c1cb1  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_fe6088f3dcaf1ee9  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_fe6088f3dcaf1ee9/tiger/run.log
+trial_bec9c70dfeb75ab4  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_e83760a20ad53436  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_e83760a20ad53436/tiger/run.log
+trial_fe6088f3dcaf1ee9  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+trial_e83760a20ad53436  AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+
+64 条件で失敗しました。各条件の run.log を確認してください。
+condition               learning_rate  d_model  nhead  num_encoder_layers  num_decoder_layers  dim_feedforward  min_history  status  best_epoch  best_loss  users  queries  Recall@5  NDCG@5  Recall@10  NDCG@10  Recall@20  NDCG@20
+trial_02154fd8a76771fb  0.001          128      8      4                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_480d944cd79d23b8  0.001          128      8      4                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_59ad2ea70bedd4b1  0.001          128      8      4                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_3ced6b19014358e0  0.001          128      8      4                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_3fc2634e1cea5d9e  0.001          128      8      8                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_c398b7d5c28d23cf  0.001          128      8      8                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_cfd7b3b98d5b6bec  0.001          128      8      8                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_11a7957322447d2d  0.001          128      8      8                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_0e9b74f0887cfd5d  0.001          256      8      4                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_1841353d65df8a00  0.001          256      8      4                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_45b2d0c5f91b96b6  0.001          256      8      4                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_15f1d565fb6131ea  0.001          256      8      4                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_afe0d371c9857f19  0.001          256      8      8                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_f972832218674c6c  0.001          256      8      8                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_226789e6727009b3  0.001          256      8      8                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_847449776e96c9ff  0.001          256      8      8                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_a03b1e718672fa6e  0.001          128      16     4                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_93f54af2a0ccae8e  0.001          128      16     4                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_84d04275ae2261a1  0.001          128      16     4                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_8402e488505624b8  0.001          128      16     4                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_54952fabd78b7500  0.001          128      16     8                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_4f9cabbbb6122f95  0.001          128      16     8                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_3b8feab09a0c241b  0.001          128      16     8                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_efd5e65de4e46036  0.001          128      16     8                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_5b4cab92968dde6c  0.001          256      16     4                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_f596334725e7c6f6  0.001          256      16     4                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_5a2104ec9c11084c  0.001          256      16     4                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_34f019acf2c24014  0.001          256      16     4                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_4ecdc424bdcd0073  0.001          256      16     8                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_bbcbce5efb458baf  0.001          256      16     8                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_3ac6d16b0a6f975f  0.001          256      16     8                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_66fbce8a01727b01  0.001          256      16     8                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_d504181498c8f24a  0.01           128      8      4                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_87356683506fe8ee  0.01           128      8      4                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_4070405bbaafad71  0.01           128      8      4                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_9b6ad7749f24085c  0.01           128      8      4                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_24a9412e4652bd5f  0.01           128      8      8                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_5f3bb5aed3c0cfc8  0.01           128      8      8                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_0b1beb22154fd708  0.01           128      8      8                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_82c7ef8de159786a  0.01           128      8      8                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_6444381b5b346e82  0.01           256      8      4                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_2343adde76f37da5  0.01           256      8      4                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_6c833ded0ae4c7a1  0.01           256      8      4                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_171d89dcbc3596f1  0.01           256      8      4                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_e0084a249eb04a12  0.01           256      8      8                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_ca6f6b2fb4b6f486  0.01           256      8      8                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_4fd6ea8114a82bc3  0.01           256      8      8                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_9001308ab1fa833d  0.01           256      8      8                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_974602a08f0d569c  0.01           128      16     4                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_59cbbe8784eba5e8  0.01           128      16     4                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_2a5dfd6fb18b82d4  0.01           128      16     4                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_43f29eea3376fa12  0.01           128      16     4                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_88bf0df58b62c935  0.01           128      16     8                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_c38decb08d7d0eaa  0.01           128      16     8                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_25e053bcf28f0981  0.01           128      16     8                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_bca736c4f8f783bb  0.01           128      16     8                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_162754faee17975c  0.01           256      16     4                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_85ecba4da6025150  0.01           256      16     4                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_49892f8f8a451568  0.01           256      16     4                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_c58538eddb8c1cb1  0.01           256      16     4                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_a5872807da9f9516  0.01           256      16     8                   4                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_bec9c70dfeb75ab4  0.01           256      16     8                   4                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_fe6088f3dcaf1ee9  0.01           256      16     8                   8                   1024             1            failed  -           -          -      -        -         -       -          -        -          -      
+trial_e83760a20ad53436  0.01           256      16     8                   8                   2048             1            failed  -           -          -      -        -         -       -          -        -          -      
+/home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/comparison.csv
+TIGER  conditions=64  jobs=2  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/comparison.csv
+trial_02154fd8a76771fb  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_02154fd8a76771fb/tiger/run.log
+trial_480d944cd79d23b8  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_480d944cd79d23b8/tiger/run.log
+/opt/venv/lib/python3.11/site-packages/torch/cuda/__init__.py:371: UserWarning: Found GPU1 Quadro K2200 which is of compute capability (CC) 5.0.
+The following list shows the CCs this version of PyTorch was built for and the hardware CCs it supports:
+- 7.5 which supports hardware CC >=7.5,<8.0
+- 8.0 which supports hardware CC >=8.0,<9.0 except {8.7}
+- 8.6 which supports hardware CC >=8.6,<9.0 except {8.7}
+- 9.0 which supports hardware CC >=9.0,<10.0
+- 10.0 which supports hardware CC >=10.0,<11.0 except {10.1}
+- 12.0 which supports hardware CC >=12.0,<13.0
+Please follow the instructions at https://pytorch.org/get-started/locally/ to install a PyTorch release that supports one of these CUDA versions: 12.6
+  _warn_unsupported_code(d, device_cc, code_ccs)
+/opt/venv/lib/python3.11/site-packages/torch/cuda/__init__.py:489: UserWarning: 
+Quadro K2200 with CUDA capability sm_50 is not compatible with the current PyTorch installation.
+The current PyTorch install supports CUDA capabilities sm_75 sm_80 sm_86 sm_90 sm_100 sm_120.
+If you want to use the Quadro K2200 GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/
+
+  queued_call()
+/home/ichihara/@HOST_HOME/emoTIGER/output/finetune/qwen3_finetune/qwen/flant5xl
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:53<00:53, 53.21s/it]Fetching 2 files: 100%|██████████| 2/2 [00:53<00:00, 26.61s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.53s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.37it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.17it/s]
+qwen3_full device=cuda dtype=torch.bfloat16 parameters=1,721,060,352
+Traceback (most recent call last):
+  File "/home/ichihara/@HOST_HOME/emoTIGER/finetune.py", line 97, in <module>
+    print(json.dumps(run(cli.parse_args()), ensure_ascii=False, indent=2))
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ichihara/@HOST_HOME/emoTIGER/finetune.py", line 91, in run
+    return execute(args.command, folder, snapshot, data, device, dtype)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ichihara/@HOST_HOME/emoTIGER/script/finetune/pipeline.py", line 149, in execute
+    report = train(folder, identity, cfg, split, catalog, device, dtype)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ichihara/@HOST_HOME/emoTIGER/script/finetune/pipeline.py", line 115, in train
+    loss = train_epoch(task, optimizer, order, cfg, epoch, dtype)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ichihara/@HOST_HOME/emoTIGER/script/finetune/pipeline.py", line 39, in train_epoch
+    loss = task.loss(batch)
+           ^^^^^^^^^^^^^^^^
+  File "/home/ichihara/@HOST_HOME/emoTIGER/script/finetune/qwen3.py", line 66, in loss
+    logits = self.model(input_ids=inputs, attention_mask=mask, use_cache=False,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.11/site-packages/transformers/utils/generic.py", line 918, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 494, in forward
+    logits = self.lm_head(hidden_states[:, slice_indices, :])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.11/site-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 596.00 MiB. GPU 0 has a total capacity of 15.57 GiB of which 454.31 MiB is free. Process 4322 has 2.49 GiB memory in use. Process 4445 has 3.08 GiB memory in use. Process 2362153 has 9.54 GiB memory in use. Of the allocated memory 9.20 GiB is allocated by PyTorch, and 51.40 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+trial_59ad2ea70bedd4b1  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_59ad2ea70bedd4b1/tiger/run.log
+trial_02154fd8a76771fb  best_epoch=34  best_loss=1.865947
+trial_480d944cd79d23b8  best_epoch=34  best_loss=1.844308
+trial_3ced6b19014358e0  /home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/trial_3ced6b19014358e0/tiger/run.log
+trial_59ad2ea70bedd4b1  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_3ced6b19014358e0  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_3fc2634e1cea5d9e  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_c398b7d5c28d23cf  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_cfd7b3b98d5b6bec  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_11a7957322447d2d  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_0e9b74f0887cfd5d  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_1841353d65df8a00  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_45b2d0c5f91b96b6  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_15f1d565fb6131ea  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_afe0d371c9857f19  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_f972832218674c6c  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_226789e6727009b3  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_847449776e96c9ff  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_a03b1e718672fa6e  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_93f54af2a0ccae8e  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_84d04275ae2261a1  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_8402e488505624b8  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_54952fabd78b7500  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_4f9cabbbb6122f95  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_3b8feab09a0c241b  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_efd5e65de4e46036  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_5b4cab92968dde6c  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_f596334725e7c6f6  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_5a2104ec9c11084c  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_34f019acf2c24014  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_4ecdc424bdcd0073  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_bbcbce5efb458baf  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_3ac6d16b0a6f975f  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_66fbce8a01727b01  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_d504181498c8f24a  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_87356683506fe8ee  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_4070405bbaafad71  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_9b6ad7749f24085c  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_24a9412e4652bd5f  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_5f3bb5aed3c0cfc8  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_0b1beb22154fd708  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_82c7ef8de159786a  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_6444381b5b346e82  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_2343adde76f37da5  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_6c833ded0ae4c7a1  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_171d89dcbc3596f1  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_e0084a249eb04a12  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_ca6f6b2fb4b6f486  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_4fd6ea8114a82bc3  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_9001308ab1fa833d  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_974602a08f0d569c  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_59cbbe8784eba5e8  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_2a5dfd6fb18b82d4  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_43f29eea3376fa12  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_88bf0df58b62c935  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_c38decb08d7d0eaa  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_25e053bcf28f0981  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_bca736c4f8f783bb  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_162754faee17975c  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_85ecba4da6025150  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_49892f8f8a451568  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_c58538eddb8c1cb1  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_a5872807da9f9516  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_bec9c70dfeb75ab4  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_fe6088f3dcaf1ee9  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+trial_e83760a20ad53436  BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+62 条件で失敗しました。各条件の run.log を確認してください。
+condition               learning_rate  d_model  nhead  num_encoder_layers  num_decoder_layers  dim_feedforward  min_history  status  best_epoch  best_loss  users  queries  Recall@5  NDCG@5    Recall@10  NDCG@10   Recall@20  NDCG@20 
+trial_02154fd8a76771fb  0.001          128      8      4                   4                   1024             1            ok      34          1.865947   5181   727190   0.129698  0.110788  0.149797   0.117286  0.171256   0.122710
+trial_480d944cd79d23b8  0.001          128      8      4                   4                   2048             1            ok      34          1.844308   5181   727190   0.137760  0.117756  0.159587   0.124798  0.183238   0.130775
+trial_59ad2ea70bedd4b1  0.001          128      8      4                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_3ced6b19014358e0  0.001          128      8      4                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_3fc2634e1cea5d9e  0.001          128      8      8                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_c398b7d5c28d23cf  0.001          128      8      8                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_cfd7b3b98d5b6bec  0.001          128      8      8                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_11a7957322447d2d  0.001          128      8      8                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_0e9b74f0887cfd5d  0.001          256      8      4                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_1841353d65df8a00  0.001          256      8      4                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_45b2d0c5f91b96b6  0.001          256      8      4                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_15f1d565fb6131ea  0.001          256      8      4                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_afe0d371c9857f19  0.001          256      8      8                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_f972832218674c6c  0.001          256      8      8                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_226789e6727009b3  0.001          256      8      8                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_847449776e96c9ff  0.001          256      8      8                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_a03b1e718672fa6e  0.001          128      16     4                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_93f54af2a0ccae8e  0.001          128      16     4                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_84d04275ae2261a1  0.001          128      16     4                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_8402e488505624b8  0.001          128      16     4                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_54952fabd78b7500  0.001          128      16     8                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_4f9cabbbb6122f95  0.001          128      16     8                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_3b8feab09a0c241b  0.001          128      16     8                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_efd5e65de4e46036  0.001          128      16     8                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_5b4cab92968dde6c  0.001          256      16     4                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_f596334725e7c6f6  0.001          256      16     4                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_5a2104ec9c11084c  0.001          256      16     4                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_34f019acf2c24014  0.001          256      16     4                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_4ecdc424bdcd0073  0.001          256      16     8                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_bbcbce5efb458baf  0.001          256      16     8                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_3ac6d16b0a6f975f  0.001          256      16     8                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_66fbce8a01727b01  0.001          256      16     8                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_d504181498c8f24a  0.01           128      8      4                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_87356683506fe8ee  0.01           128      8      4                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_4070405bbaafad71  0.01           128      8      4                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_9b6ad7749f24085c  0.01           128      8      4                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_24a9412e4652bd5f  0.01           128      8      8                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_5f3bb5aed3c0cfc8  0.01           128      8      8                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_0b1beb22154fd708  0.01           128      8      8                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_82c7ef8de159786a  0.01           128      8      8                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_6444381b5b346e82  0.01           256      8      4                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_2343adde76f37da5  0.01           256      8      4                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_6c833ded0ae4c7a1  0.01           256      8      4                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_171d89dcbc3596f1  0.01           256      8      4                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_e0084a249eb04a12  0.01           256      8      8                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_ca6f6b2fb4b6f486  0.01           256      8      8                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_4fd6ea8114a82bc3  0.01           256      8      8                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_9001308ab1fa833d  0.01           256      8      8                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_974602a08f0d569c  0.01           128      16     4                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_59cbbe8784eba5e8  0.01           128      16     4                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_2a5dfd6fb18b82d4  0.01           128      16     4                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_43f29eea3376fa12  0.01           128      16     4                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_88bf0df58b62c935  0.01           128      16     8                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_c38decb08d7d0eaa  0.01           128      16     8                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_25e053bcf28f0981  0.01           128      16     8                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_bca736c4f8f783bb  0.01           128      16     8                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_162754faee17975c  0.01           256      16     4                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_85ecba4da6025150  0.01           256      16     4                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_49892f8f8a451568  0.01           256      16     4                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_c58538eddb8c1cb1  0.01           256      16     4                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_a5872807da9f9516  0.01           256      16     8                   4                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_bec9c70dfeb75ab4  0.01           256      16     8                   4                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_fe6088f3dcaf1ee9  0.01           256      16     8                   8                   1024             1            failed  -           -          -      -        -         -         -          -         -          -       
+trial_e83760a20ad53436  0.01           256      16     8                   8                   2048             1            failed  -           -          -      -        -         -         -          -         -          -       
+/home/ichihara/@HOST_HOME/emoTIGER/output/recommendations/tiger_sweep/qwen/flant5xl/comparison.csv

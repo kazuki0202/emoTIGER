@@ -20,7 +20,7 @@ tiger:
 
 # 学習率2通り × ドロップアウト率2通りの計4条件。先頭は tiger_template と同じ設定。
 sweep:
-  learning_rate: [0.001, 0.0005]
+  learning_rate: [0.001, 0.01]
   architecture:
     nhead: [8,16]
     d_model: [128, 256]
