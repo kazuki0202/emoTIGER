@@ -4,6 +4,7 @@ import dataclasses
 import math
 from typing import Any, Sequence
 
+import numpy as np
 import torch
 from torch import nn
 
@@ -155,9 +156,34 @@ class TigerModel(nn.Module):
             self._embed(decoder_input, self.target_position),
             memory,
             tgt_mask=causal,
+            tgt_is_causal=True,
             memory_key_padding_mask=source_padding,
         )
         return self.output(hidden)
+
+    def decode_step(self, tokens, memory, padding, cache, step):
+        """Decode one new token per beam for this pre-norm decoder in eval mode."""
+        if self.training:
+            raise RuntimeError("Incremental decoding requires eval mode")
+        batch, beams = tokens.shape
+        x = self.embedding(tokens) * math.sqrt(self.config.d_model) + self.target_position.weight[step]
+        decoder = self.transformer.decoder
+        histories = []
+        for i, layer in enumerate(decoder.layers):
+            # Causal attention leaves earlier states unchanged. Only the new query
+            # needs to attend to the prefix of its own beam.
+            query = layer.norm1(x).unsqueeze(2)
+            history = query if cache is None else torch.cat((cache[i], query), dim=2)
+            histories.append(history)
+            keys = history.flatten(0, 1)
+            update = layer.self_attn(query.flatten(0, 1), keys, keys, need_weights=False)[0]
+            x = x + update.view(batch, beams, -1)
+            # Beams share the same encoder memory. Attend with beams as the query
+            # dimension so K/V projections are computed once per example.
+            x = x + layer.multihead_attn(layer.norm2(x), memory, memory,
+                                        key_padding_mask=padding, need_weights=False)[0]
+            x = x + layer.linear2(layer.activation(layer.linear1(layer.norm3(x))))
+        return self.output(decoder.norm(x)), histories
 
     def forward(self, source: torch.Tensor, decoder_input: torch.Tensor) -> torch.Tensor:
         memory, padding = self.encode(source)
@@ -172,6 +198,56 @@ def catalogue_trie(catalog: SemanticCatalog) -> dict[Any, Any]:
             node = node.setdefault(code, {})
         node["track_id"] = track_id
     return root
+
+
+class BeamSearch:
+    """Batched constrained search. Only the final track indices leave the device."""
+
+    def __init__(self, catalog, device):
+        nodes = [catalogue_trie(catalog)]
+        self.levels = []
+        for level in range(catalog.hierarchies):
+            # Index children in catalogue insertion order to preserve tie breaks.
+            width = max(map(len, nodes))
+            tokens = np.zeros((len(nodes), width), dtype=np.int64)
+            offsets = np.empty(len(nodes), dtype=np.int64)
+            children = []
+            for row, node in enumerate(nodes):
+                offsets[row] = len(children)
+                tokens[row, :len(node)] = [catalog.token(level, code) for code in node]
+                children.extend(node.values())
+            self.levels.append((torch.as_tensor(tokens, device=device),
+                                torch.as_tensor(offsets, device=device), len(children)))
+            nodes = children
+        self.tracks = [node["track_id"] for node in nodes]
+
+    @torch.inference_mode()
+    def rank(self, model, source, beam_size, k):
+        memory, padding = model.encode(source)
+        rows = torch.arange(len(source), device=source.device)[:, None]
+        nodes = torch.zeros_like(rows)
+        tokens = torch.full_like(nodes, BOS_TOKEN)
+        scores = torch.zeros_like(nodes, dtype=torch.float64)
+        cache = None
+        for step, (table, offsets, count) in enumerate(self.levels):
+            logits, histories = model.decode_step(tokens, memory, padding, cache, step)
+            choices = table[nodes]
+            logp = torch.log_softmax(logits.float(), dim=-1).gather(2, choices)
+            logp.masked_fill_(choices == PAD_TOKEN, -torch.inf)
+            candidates = (scores.unsqueeze(-1) + logp).flatten(1)
+            # Every prefix has a continuation, so at least min(beam_size, count)
+            # candidates are valid even if some branches are narrow.
+            order = candidates.argsort(descending=True, stable=True)[:, :min(beam_size, count)]
+            scores = candidates.gather(1, order)
+            parent = order // table.size(1)
+            nodes = offsets[nodes.gather(1, parent)] + order % table.size(1)
+            tokens = choices.flatten(1).gather(1, order)
+            cache = [layer[rows, parent] for layer in histories]
+
+        logits, _ = model.decode_step(tokens, memory, padding, cache, len(self.levels))
+        scores += torch.log_softmax(logits.float(), dim=-1)[:, :, EOS_TOKEN]
+        order = scores.argsort(descending=True, stable=True)[:, :k]
+        return [[self.tracks[index] for index in row] for row in nodes.gather(1, order).tolist()]
 
 
 @torch.inference_mode()

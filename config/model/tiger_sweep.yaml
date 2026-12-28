@@ -1,5 +1,5 @@
 # python main.py check -c tiger_sweep
-# python main.py run -c tiger_sweep --jobs 2
+# python main.py run -c tiger_sweep --jobs 1
 models: [tiger]
 summary: qwen
 embedding: flant5xl
@@ -18,7 +18,7 @@ tiger:
   batch_size: 256
   beam_size: 50
 
-# 学習率2通り × ドロップアウト率2通りの計4条件。先頭は tiger_template と同じ設定。
+# 学習率とモデル構造の計6項目をそれぞれ2通りずつ試す。全64条件。
 sweep:
   learning_rate: [0.001, 0.0005]
   architecture:

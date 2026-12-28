@@ -21,11 +21,12 @@ REM 2b. Qwen + FLAN-T5-XL で旧実験の TIGER のパラメータを使う
 python main.py check -c tiger_template
 python main.py run -c tiger_template
 
-REM 2b-1. TIGER の学習率2通り × ドロップアウト率2通りを比較。先頭の条件を差分の基準にする。
-REM --jobs は同時実行数の上限。省略時は1。GPU メモリに余裕がある場合は増やせる。
+REM 2b-1. TIGER の学習率とモデル構造を比較。現在の設定は全64条件。
+REM GPU 1枚ならまず --jobs 1 を試す。各条件の中でビーム探索をまとめて処理する。
+REM 再開時は設定と出力先を維持し、先に旧プロセスが終了したことを確認する。
 notepad "config\model\tiger_sweep.yaml"
-python main.py check -c tiger_sweep --jobs 2
-python main.py run -c tiger_sweep --jobs 2
+python main.py check -c tiger_sweep --jobs 1
+python main.py run -c tiger_sweep --jobs 1
 type "output\recommendations\tiger_sweep\qwen\flant5xl\comparison.csv"
 
 REM 2b-2. 出力フォルダを指定する場合は、2b-1 の check 以降を以下に置き換える。

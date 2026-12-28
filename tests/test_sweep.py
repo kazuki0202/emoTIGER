@@ -33,11 +33,11 @@ class SweepTest(unittest.TestCase):
         plan = load_plan(parser().parse_args(["check", "-c", "tiger_sweep"]))
         reference = load_plan(parser().parse_args(["check", "-c", "tiger_template"]))
         self.assertEqual(plan.id_file, reference.id_file)
-        first = next(iter(plan.variants.values()))
-        self.assertEqual({**plan.sections["experiment"], **first}, reference.model_config("tiger"))
-        self.assertEqual([(v["learning_rate"], v["architecture"]["dropout"])
-                          for v in plan.variants.values()],
-                         [(0.001, 0.1), (0.001, 0.2), (0.0005, 0.1), (0.0005, 0.2)])
+        self.assertEqual(len(plan.variants), 64)
+        self.assertEqual(next(iter(plan.variants)), "trial_02154fd8a76771fb")
+        self.assertEqual({v["learning_rate"] for v in plan.variants.values()}, {0.001, 0.0005})
+        self.assertEqual({v["architecture"]["nhead"] for v in plan.variants.values()}, {8, 16})
+        self.assertEqual(parser().parse_args(["run", "--njobs", "2"]).jobs, 2)
 
     def test_invalid_sweep_rejected_before_training(self):
         for text in (
