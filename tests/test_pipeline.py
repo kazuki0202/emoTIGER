@@ -14,6 +14,7 @@ from script.common import config, digest, records
 from script.evaluation import query, score
 from script.experiment import execute
 from script.history import Split, prepare
+from script.models import tiger
 from script.models.p5 import P5Recommender, P5Tokens
 from script.models.tiger import SemanticCatalog
 from script.semantic_ids import assign, quantize
@@ -173,6 +174,53 @@ class TrainingTest(Fixture):
 
     def test_tiger(self):
         self.exercise("tiger")
+
+    def test_tiger_vectorized_batches(self):
+        self.split.settings["max_history"] = 2
+        cfg = {**config("experiment"), **config("tiger"), "max_history": 2}
+        task = Task("tiger", cfg, self.split, self.data[1], torch.device("cpu"))
+        task.prepare_training()
+        task.model.eval()
+        for positions in (task.train, task.validation, self.split.targets("test")):
+            examples = [(task.catalog.encode_history(
+                [task.tracks[i - 1] for i in self.split.history(p)], cfg["max_history"]),
+                task.catalog.encode_track(task.tracks[self.split.item[p] - 1])) for p in positions]
+            source, decoder, labels = tiger.collate(examples)
+            self.assertTrue(torch.equal(task.tiger_source(positions), source))
+            with torch.no_grad():
+                logits = task.model(source, decoder)
+                expected = torch.nn.functional.cross_entropy(logits.flatten(0, 1), labels.flatten())
+                loss, _ = task.loss(positions, False, None, None)
+            torch.testing.assert_close(loss, expected)
+
+    @torch.inference_mode()
+    def test_tiger_batched_beam_matches_scalar_including_ties(self):
+        # Uneven branching, unsorted codes and mixed input lengths exercise
+        # padding, repeated beam parents and the catalogue's stable tie order.
+        codes = {"A": (1, 2, 0), "B": (0, 1, 0), "C": (1, 2, 1), "D": (1, 0, 0)}
+        catalog = SemanticCatalog(codes, {v: k for k, v in codes.items()}, (2, 3, 2))
+        cfg = {**config("experiment"), **config("tiger"), "max_history": 2,
+               "architecture": dict(d_model=16, nhead=2, num_encoder_layers=1,
+                                    num_decoder_layers=2, dim_feedforward=32, dropout=0.1)}
+        torch.manual_seed(13)
+        task = Task("tiger", cfg, self.split, catalog, torch.device("cpu"))
+        task.model.eval()
+        trie = tiger.catalogue_trie(catalog)
+        search = tiger.BeamSearch(catalog, task.device)
+        positions = self.split.targets("test")
+        source = task.tiger_source(positions)
+        for ties in (False, True):
+            if ties:
+                task.model.embedding.weight.zero_()
+            for width in (1, 2, 3, 8):
+                old = []
+                for p in positions:
+                    tracks = [task.tracks[i - 1] for i in self.split.history(p)]
+                    ranked = tiger.constrained_beam(task.model, catalog, trie, tracks,
+                                                    max_history=2, beam_size=width, device=task.device)
+                    old.append([track for track, _ in ranked])
+                with self.subTest(width=width, ties=ties):
+                    self.assertEqual(search.rank(task.model, source, width, width), old)
 
     def test_legacy_checkpoint_cannot_resume_or_predict(self):
         cfg = {**config("experiment"), **config("tiger"), "epochs": 1, "device": "cpu"}

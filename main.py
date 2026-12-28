@@ -47,7 +47,7 @@ def parser():
         sub.add_argument("-o", "--output", "--output-dir", type=Path, metavar="DIR",
                          help="結果の保存先（既定は output/recommendations 配下）")
         if command in ("run", "evaluate", "check"):
-            sub.add_argument("-j", "--jobs", type=positive_jobs, default=1,
+            sub.add_argument("-j", "--jobs", "--njobs", type=positive_jobs, default=1,
                              help="TIGER の sweep で同時に実行する条件数（既定は1）")
         catalogue_options(sub)
         sub.add_argument("--ids", choices=CATALOGUES, help="Semantic ID の種類")

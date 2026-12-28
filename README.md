@@ -79,7 +79,7 @@ python main.py run -c trial01
 
 ## TIGER のパラメータをまとめて比較する
 
-[tiger_sweep.yaml](config/model/tiger_sweep.yaml) の `sweep` に候補を並べます。以下の例では学習率とドロップアウト率の組み合わせを4通り試します。最初の条件は [tiger_template.yaml](config/model/tiger_template.yaml) と同じです。
+[tiger_sweep.yaml](config/model/tiger_sweep.yaml) は学習率、ヘッド数、埋め込み次元、エンコーダー層数、デコーダー層数、中間次元を各2通り、計64条件で比較します。比較する条件を学習率とドロップアウト率の4通りに絞る場合は、`sweep` 全体を以下に差し替え、別の出力先を使います。
 
 ```yaml
 sweep:
@@ -90,12 +90,12 @@ sweep:
 
 ```cmd
 cd /d "C:\Users\kazuk\lab\emoTIGER"
-python main.py check -c tiger_sweep --jobs 2
-python main.py run -c tiger_sweep --jobs 2
+python main.py check -c tiger_sweep --jobs 1
+python main.py run -c tiger_sweep --jobs 1
 type "output\recommendations\tiger_sweep\qwen\flant5xl\comparison.csv"
 ```
 
-`--jobs` は同時に実行する条件数の上限です。省略すると1条件ずつ実行します。各プロセスがデータとモデルを保持し、`device: auto` では同じGPUを使うため、メモリに合わせて調整してください。`--output` で指定したフォルダに直接 `comparison.csv` と条件別のフォルダを保存できます。
+`--jobs`（別名 `--njobs`）は同時に実行する条件数の上限です。GPU 1枚ならまず1条件ずつ試してください。`device: auto` の複数プロセスは同じ GPU と VRAM を共有します。TIGER は各条件内でも複数の履歴をまとめてビーム探索します。`--output` を指定すると、そのフォルダに直接 `comparison.csv` と条件別のフォルダを保存します。
 
 ```cmd
 python main.py run -c tiger_sweep --jobs 2 --output "output\recommendations\lr_dropout"
@@ -113,7 +113,7 @@ sweep:
       dropout: 0.2
 ```
 
-各条件で validation loss が最小のモデルを選び、同じ test 対象者で Recall・NDCG を計算します。`comparison.csv` は条件が完了するたびに更新されます。`delta_Recall@10` などの列は、同じ `min_history` における先頭条件との差です。例えば `0.012` は1.2ポイントの向上を表します。学習の経過は各条件の `tiger\run.log` で確認できます。[実験条件](docs/実験条件.md#tiger-の一括比較) に再開と再評価の手順をまとめています。
+各条件で validation loss が最小のモデルを選び、同じ test 全件の予測から Recall・NDCG を計算します。`comparison.csv` は条件が完了するたびに更新されます。`delta_Recall@10` などの列は、同じ `min_history` における先頭条件との差です。例えば `0.012` は1.2ポイントの向上を表します。各条件の `tiger\run.log` には学習秒数、検証秒数、予測の進捗と毎秒の処理件数が出ます。[実験条件](docs/実験条件.md#tiger-の一括比較) に再開と再評価の手順をまとめています。
 
 ## 学習曲線を見る
 

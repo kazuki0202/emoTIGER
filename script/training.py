@@ -127,6 +127,7 @@ def train(folder, identity, method, cfg, split, catalog, device):
             scaler.step(optimizer)
             scaler.update()
 
+        training_seconds = time.monotonic() - start
         model.eval()
         total = 0.0
         with torch.inference_mode():
@@ -136,6 +137,10 @@ def train(folder, identity, method, cfg, split, catalog, device):
                 require_finite(value, "validation loss", method, epoch, step, cfg, torch.float32)
                 total += value * len(batch)
         validation = total / len(task.validation)
+        validation_seconds = time.monotonic() - start - training_seconds
+        if method == "tiger":
+            print(f"Epoch {epoch}  train_seconds={training_seconds:.1f}  "
+                  f"validation_seconds={validation_seconds:.1f}", flush=True)
         require_finite(validation, "validation loss", method, epoch, step, cfg, torch.float32)
         if validation < best_loss:
             best_loss, best_epoch = validation, epoch
