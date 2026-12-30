@@ -1,5 +1,6 @@
 numpy>=1.26
 PyYAML>=6.0
+python-dotenv>=1.0
 torch>=2.4
 scikit-learn>=1.4
 threadpoolctl>=3.1

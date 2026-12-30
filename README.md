@@ -15,11 +15,13 @@ python main.py run tiger
 
 要約モデルは `--summary qwen`、`--summary gemma`、`--summary voxtral` で切り替えます。埋め込みは `--embedding flant5xl`（既定）と `--embedding openai` から選べます。
 
+`main.py` は起動時にプロジェクトルートの `.env` を自動で読み込みます。OpenAI API を使う場合は、そこに `OPENAI_API_KEY` を設定してください。既存の環境変数を優先し、`.env` がない場合も通常どおり動作します。キーの値はログや実験設定に保存しません。
+
 | 要約モデル | FLAN-T5-XL の ID | OpenAI の ID |
 | --- | --- | --- |
 | [Qwen3-Omni](output/summaries/qwen/) | 作成済み | 作成済み |
-| [Gemma 4](output/summaries/gemma/) | 作成済み | 未作成 |
-| [Voxtral](output/summaries/voxtral/) | 作成済み | 未作成 |
+| [Gemma 4](output/summaries/gemma/) | 作成済み | 作成済み |
+| [Voxtral](output/summaries/voxtral/) | 作成済み | 作成済み |
 
 作成済みの組み合わせはすぐに使用できます。通常の学習・評価には音源、歌詞、API キーは不要です。P5 の初回学習には事前学習済みの T5 とトークナイザーが必要です。キャッシュにない場合は初回に取得します。
 
@@ -133,6 +135,30 @@ python learning_curve.py "output\recommendations\default\qwen\flant5xl\tiger" --
 ```
 
 各エポックの完了時に `training.json` の `history` に訓練損失と検証損失を記録します。学習中は表示コマンドを再実行すると、最新の記録まで反映されます。旧形式の結果では、同じフォルダの `run.log` から検証損失を取得します。ログがなければ最良・最終エポックの検証損失だけを表示し、欠損区間は補間しません。
+
+## MUSE で Semantic ID と感情距離を評価する
+
+`data/emoeval/muse_dataset.csv` の Valence・Arousal・Dominance（タグ由来の3軸）を使います。Music4All の `id_metadata.csv` と Spotify ID で照合し、両側で一対一に対応する曲だけを採用します。重複した Spotify ID は、同じ曲の二重計上や異なる感情値の混在を避けるため除外します。曲名の近似照合や行位置による補正は行いません。
+
+```cmd
+python emoeval.py --target muse --all
+type "output\emoeval\muse\code_sharing.csv"
+```
+
+比較する全 Semantic ID に共通する曲集合で各軸を標準化します。末尾の重複解消用コードを除いた量子化階層について、`prefix`（先頭から指定階層まで一致）と `level`（前の階層によらず、その階層のコードが一致）を調べます。コードの整数値自体の差は距離として使いません。
+
+`code_sharing.csv` の `shared_rms_l2_z` は共有ペア、`different_rms_l2_z` は非共有ペアの標準化ユークリッド距離の二乗平均平方根です。`reduction_pct_z` が正なら、共有ペアの感情距離が小さいことを表します。全ての異なる曲の非順序ペアを等しく重み付けし、これらの距離は標本抽出せず厳密計算します。元スケールの距離も併記します。
+
+検定ではコードとクラスタサイズを固定し、曲の3軸ベクトルをまとめて999回シャッフルします。「共有ペアの標準化二乗距離がランダム対応より小さい」という片側検定で、全手法・全階層の `prefix` と `level` をまとめて Holm 補正した値を `p_value_holm` に保存します。ペアは曲を共有して独立ではないため、ペア単位の独立性は仮定しません。`--permutations 0` で検定を省略できます。
+
+対応表は `matched_tracks.csv`、既存の共有深度別指標は `comparison.csv`、入力ハッシュ・対象曲数・乱数条件を含む全結果は `summary.json` に保存します。距離の縮小は MUSE のタグ由来感情との対応を示すもので、聴取者による直接評定や推薦精度とは区別します。
+
+Spotify の Valence・Energy でも同じ距離指標と検定を使えます。標準では全候補曲を対象とし、`--muse-matched` を付けると MUSE と一対一に対応する曲に限定します。どちらも比較する全 Semantic ID に共通する曲だけを使い、その集合で各軸を標準化します。`code_sharing.csv` に元スケールと標準化後の距離を保存します。
+
+```cmd
+python emoeval.py --target valence-energy --all -o "output\emoeval\valence_energy_six"
+python emoeval.py --target valence-energy --all --muse-matched -o "output\emoeval\valence_energy_muse_matched"
+```
 
 ## ファイルの場所
 

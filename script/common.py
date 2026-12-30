@@ -21,6 +21,13 @@ RECOMMENDATIONS = OUTPUT / "recommendations"
 PROMPTS = ROOT / "config" / "prompt"
 
 
+def load_environment(path=None):
+    from dotenv import load_dotenv
+
+    return load_dotenv(dotenv_path=ROOT / ".env" if path is None else path,
+                       override=False, encoding="utf-8-sig")
+
+
 def config(name):
     path = ROOT / "config" / "model" / f"{name}.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8"))

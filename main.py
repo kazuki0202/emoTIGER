@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from script.common import load_environment
 from script.settings import BACKENDS, MODELS, SOURCES, load_plan, selection
 
 CATALOGUES = (*BACKENDS, "metadata-flant5xl", "metadata-openai")
@@ -69,6 +70,7 @@ def main():
     cli = parser()
     args = cli.parse_args()
     try:
+        load_environment()
         plan = load_plan(args)
         if args.command == "prepare":
             from script.history import prepare

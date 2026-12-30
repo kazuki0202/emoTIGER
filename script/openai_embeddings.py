@@ -50,7 +50,7 @@ class OpenAITextEmbedder:
             raise ValueError(f"OpenAI max_input_tokens must be between 1 and {MAX_INPUT_TOKENS}")
         key = os.environ.get("OPENAI_API_KEY", "").strip()
         if not key:
-            raise ValueError("Set OPENAI_API_KEY in the process environment")
+            raise ValueError("Set OPENAI_API_KEY in the process environment or the project-root .env file")
         try:
             from openai import OpenAI
         except ImportError as exc:
