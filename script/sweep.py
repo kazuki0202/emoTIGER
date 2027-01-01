@@ -72,7 +72,7 @@ def compare(command, plan, base, data, jobs):
     jobs = min(jobs, len(plan.variants))
     path = base / "comparison.csv"
     metrics = [f"{metric}@{k}" for k in plan.sections["experiment"]["ks"]
-               for metric in ("Recall", "NDCG")]
+               for metric in ("Recall", "NDCG", "CatalogCoverage")]
     trials = {}
     rows = {}
     for name, options in plan.variants.items():

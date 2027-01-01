@@ -124,6 +124,7 @@ class Plan:
     embedding_dir: Path
     id_file: Path
     variants: dict = field(default_factory=dict)
+    colab: bool = False
 
     def model_config(self, method):
         return {**self.sections["experiment"], **self.sections[method]}
@@ -331,6 +332,10 @@ def load_plan(args):
         data = {"rq_kmeans": data}
 
     name, methods, minimums = run_options(args, data, path)
+    configured_colab = data.pop("colab", False)
+    if not isinstance(configured_colab, bool):
+        raise ValueError("colab requires true or false")
+    colab = bool(getattr(args, "colab", False) or configured_colab)
     source, backend, custom = catalogue_options(args, data, path)
     sweeping = "sweep" in data
     if sweeping and methods != ["tiger"]:
@@ -370,4 +375,4 @@ def load_plan(args):
         variant["rq_kmeans"] = resolved["rq_kmeans"]
     id_file = custom or directory(IDS / source / backend) / "semantic_ids.jsonl"
     return Plan(name, methods, minimums, source, backend, resolved, custom, split_path,
-                summary_file, embedding_dir, id_file, variants)
+                summary_file, embedding_dir, id_file, variants, colab)

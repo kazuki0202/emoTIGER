@@ -20,6 +20,9 @@ from script.settings import load_plan
 
 class SweepTest(unittest.TestCase):
     def setUp(self):
+        environment = patch("main.load_environment")
+        environment.start()
+        self.addCleanup(environment.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
@@ -98,6 +101,7 @@ sweep:
         with patch("sys.argv", args), patch("sys.stdout", new_callable=io.StringIO) as stdout:
             main()
         self.assertIn("Recall@2", stdout.getvalue())
+        self.assertIn("CatalogCoverage@2", stdout.getvalue())
         self.assertIn("learning_rate", stdout.getvalue())
         with (output / "comparison.csv").open(encoding="utf-8", newline="") as stream:
             rows = list(csv.DictReader(stream))
@@ -119,7 +123,8 @@ sweep:
             self.assertEqual(int(row["queries"]), score["queries"])
             self.assertEqual(row["baseline"], "reference")
             reference = rows[int(row["min_history"]) - 1]
-            for key in ("Recall@1", "Recall@2", "NDCG@1", "NDCG@2"):
+            for key in ("Recall@1", "Recall@2", "NDCG@1", "NDCG@2",
+                        "CatalogCoverage@1", "CatalogCoverage@2"):
                 self.assertEqual(float(row[key]), score[key])
                 self.assertEqual(float(row["delta_" + key]), score[key] - float(reference[key]))
             self.assertAlmostEqual(float(row["delta_best_loss"]),

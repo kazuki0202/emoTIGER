@@ -50,6 +50,8 @@ def parser():
         if command in ("run", "evaluate", "check"):
             sub.add_argument("-j", "--jobs", "--njobs", type=positive_jobs, default=1,
                              help="TIGER の sweep で同時に実行する条件数（既定は1）")
+        sub.add_argument("--colab", action="store_true",
+                         help="Colab の GPU 向けに TF32 と高速バッチ推論・前処理を有効化")
         catalogue_options(sub)
         sub.add_argument("--ids", choices=CATALOGUES, help="Semantic ID の種類")
         sub.add_argument("--semantic-ids", metavar="JSONL", help="使用する Semantic ID のファイル")
@@ -97,10 +99,11 @@ def main():
             cli.exit(1, f'{result["failed"]} 条件で失敗しました。各条件の run.log を確認してください。\n')
     elif args.command in ("run", "evaluate") and len(result) > 1:
         columns = [key for key in next(iter(result.values())) if key in ("users", "queries") or "@" in key]
-        print(f"{'model':20}" + "".join(f"{key:>12}" for key in columns))
+        widths = {key: max(12, len(key) + 2) for key in columns}
+        print(f"{'model':20}" + "".join(f"{key:>{widths[key]}}" for key in columns))
         for model, row in result.items():
             values = [str(row[k]) if k in ("users", "queries") else f"{row[k]:.6f}" for k in columns]
-            print(f"{model:20}" + "".join(f"{value:>12}" for value in values))
+            print(f"{model:20}" + "".join(f"{value:>{widths[key]}}" for key, value in zip(columns, values)))
     else:
         print(json.dumps(result, indent=2, ensure_ascii=False))
 

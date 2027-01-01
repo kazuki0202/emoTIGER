@@ -115,6 +115,11 @@ class FineTuneTest(unittest.TestCase):
         self.assertEqual(scores[3]["queries"], 1)
         rows = list(records(folder / "predictions.jsonl"))
         self.assertEqual([r["position"] for r in rows], [9, 10, 11, 13])
+        for minimum in (1, 3):
+            for cutoff in (1, 3):
+                covered = {track for row in rows if row["history_length"] >= minimum
+                           for track in row["recommendations"][:cutoff]}
+                self.assertEqual(scores[minimum][f"CatalogCoverage@{cutoff}"], len(covered) / 4)
         self.cfg["qwen3"]["prediction_batch_size"] = 1
         with patch("script.finetune.pipeline.restore", side_effect=AssertionError("cache miss")):
             self.assertEqual(self.invoke("evaluate", "--min-history", "2")[2]["queries"], 2)

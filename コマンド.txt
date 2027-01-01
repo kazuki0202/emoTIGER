@@ -43,6 +43,10 @@ REM 先行1曲から全件で学習・検証・予測。入力上限は20曲。t
 python main.py check -c history10
 python main.py run -c history10
 
+REM 保存済み予測から Recall・NDCG・CatalogCoverage を再集計する。学習は実行しない。
+python main.py evaluate -c history10
+type "output\recommendations\history10_all\qwen\openai\tiger\min1\evaluation.json"
+
 REM 各モデルの predictions.jsonl を再利用し、7曲以上の全件を追加集計する例
 python main.py evaluate -c history10 --min-history 7
 type "output\recommendations\history10_all\qwen\openai\p5\min7\evaluation.json"
@@ -112,6 +116,17 @@ REM 7. 各段階を別々に実行する場合。新しい実験名を付けて�
 python main.py train tiger --name trial2
 python main.py predict tiger --name trial2
 python main.py evaluate tiger --name trial2
+
+REM 7c. Google Colab（L4 / A100 等）で学習を進める場合（学習条件とチェックポイントは通常実行と完全互換）
+REM 手元の PC で入力データを ZIP 化し、Google Drive の マイドライブ\emoTIGER\colab_inputs.zip に置く。
+tar -a -c -f "colab_inputs.zip" "data\music4all" "data\sequences" "output\semantic_ids"
+REM Colab 上では colab_train.ipynb を開くか、通常コマンドに --colab を付けて実行する。
+python main.py check -c tiger_template --colab
+python main.py run -c tiger_template --colab
+python main.py run -c history10 --colab
+python main.py run -c tiger_sweep --jobs 2 --colab
+REM Drive から output\recommendations 以下を手元に戻せば、--colab なしでそのまま再評価・学習曲線表示が可能。
+python main.py evaluate -c history10 --min-history 5
 
 REM 8. 学習曲線を表示する。実行した実験に合わせて以下から1つ選ぶ。
 REM 実験名で指定し、ブラウザでモデルや条件を選択する。学習中の更新は再実行。

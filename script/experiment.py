@@ -1,6 +1,7 @@
 """Experiment settings, provenance and model dispatch."""
 
 import warnings
+from contextlib import contextmanager
 
 import torch
 
@@ -61,7 +62,27 @@ def load_inputs(split_path, cfg, path, verified=None):
     return split, catalog, inputs
 
 
-def execute(command, method, cfg, folder, data, minimum=1):
+@contextmanager
+def colab_runtime(enabled: bool, device: torch.device):
+    """Enable Ampere/Ada Tensor Core TF32 and cuDNN autotuning in Colab mode only."""
+    if not enabled or device.type != "cuda":
+        yield
+        return
+    previous_matmul = torch.get_float32_matmul_precision()
+    previous_cudnn_tf32 = torch.backends.cudnn.allow_tf32
+    previous_benchmark = torch.backends.cudnn.benchmark
+    torch.set_float32_matmul_precision("high")
+    torch.backends.cudnn.allow_tf32 = True
+    torch.backends.cudnn.benchmark = True
+    try:
+        yield
+    finally:
+        torch.set_float32_matmul_precision(previous_matmul)
+        torch.backends.cudnn.allow_tf32 = previous_cudnn_tf32
+        torch.backends.cudnn.benchmark = previous_benchmark
+
+
+def execute(command, method, cfg, folder, data, minimum=1, *, colab=False):
     split, catalog, inputs = data
     if not cfg["ks"] or min(cfg["ks"]) < 1 or cfg.get("beam_size", max(cfg["ks"])) < max(cfg["ks"]):
         raise ValueError("Use positive cutoffs and a beam at least as wide as the largest cutoff")
@@ -72,12 +93,15 @@ def execute(command, method, cfg, folder, data, minimum=1):
                 "training": {key: value for key, value in cfg.items() if key not in adjustable}}
     if method == "p5":
         identity["prompts"] = {p.name: digest(p) for p in PROMPTS.glob("p5_*.txt")}
-    args = (folder, identity, method, cfg, split, catalog, _device(cfg["device"], method))
-    if command in ("run", "train"):
-        report = train(*args)
-        if command == "train":
-            return report
-    return test_model(*args, minimum=minimum, predict_only=command == "predict")
+    device = _device(cfg["device"], method)
+    args = (folder, identity, method, cfg, split, catalog, device)
+    extra = {"colab": True} if colab else {}
+    with colab_runtime(colab, device):
+        if command in ("run", "train"):
+            report = train(*args, **extra)
+            if command == "train":
+                return report
+        return test_model(*args, minimum=minimum, predict_only=command == "predict", **extra)
 
 
 def run_model(command, plan, method, folder, data):
@@ -85,13 +109,13 @@ def run_model(command, plan, method, folder, data):
     print(f"{method}  {folder}", flush=True)
     report = None
     if command in ("run", "train"):
-        report = execute("train", method, cfg, folder, data)
+        report = execute("train", method, cfg, folder, data, colab=plan.colab)
         plan.save(folder, method)
         if command == "train":
             return report, {method: report}
     if command == "predict":
-        return report, {method: execute("predict", method, cfg, folder, data)}
-    scores = execute("evaluate", method, cfg, folder, data, plan.minimums)
+        return report, {method: execute("predict", method, cfg, folder, data, colab=plan.colab)}
+    scores = execute("evaluate", method, cfg, folder, data, plan.minimums, colab=plan.colab)
     results = {}
     for minimum, score in scores.items():
         label = method if len(plan.minimums) == 1 else f"{method}/min{minimum}"
@@ -118,7 +142,8 @@ def run(command, plan, output=None, jobs=1):
         if plan.variants:
             sweep = {"jobs": min(jobs, len(plan.variants)), "conditions": len(plan.variants),
                      "comparison": str(base / "comparison.csv"), "sweep": plan.variants}
-        return {**sweep, "config": plan.snapshot(), "semantic_ids": str(plan.id_file),
+        colab_flag = {"colab": True} if plan.colab else {}
+        return {**colab_flag, **sweep, "config": plan.snapshot(), "semantic_ids": str(plan.id_file),
                 "semantic_ids_sha256": inputs["semantic_ids_sha256"],
                 "split": str(plan.split_path), "output": str(base),
                 "tracks": len(catalog.track_to_codes), "levels": catalog.level_sizes,

@@ -33,12 +33,14 @@ def buffered_order(positions, size, rng):
 
 
 class Task:
-    def __init__(self, method, cfg, split, catalog, device, p5_config=None):
+    def __init__(self, method, cfg, split, catalog, device, p5_config=None, *, colab=False):
         self.method = method
         self.cfg = cfg
         self.split = split
         self.catalog = catalog
         self.device = device
+        self.colab = colab
+        self._pin = colab and device.type == "cuda"
         self.tracks = split.tracks.tolist()
         self.ids = list(range(len(self.tracks) + 1))
         n = len(self.tracks)
@@ -61,9 +63,29 @@ class Task:
                 self.model = P5Recommender.from_pretrained(cfg["model"], cfg["revision"], n)
             else:
                 self.model = P5Recommender.from_configuration(p5_config, n)
+            if colab:
+                id_array = np.asarray(self.ids, dtype=np.int64)
+                self.p5_mapped_items = id_array[split.item]
+                self.p5_fast = self.model.tokens.fast_table(n)
         else:
             self.model = ItemRanker(method, n, cfg["max_history"], **cfg["architecture"])
         self.model.to(device)
+
+    def _to_device(self, tensor):
+        if self._pin and tensor.device.type == "cpu":
+            tensor = tensor.pin_memory()
+        return tensor.to(self.device, non_blocking=self._pin)
+
+    def _vram_gb(self):
+        if self.device.type != "cuda" or not torch.cuda.is_available():
+            return 0.0
+        return torch.cuda.get_device_properties(self.device).total_memory / (1024 ** 3)
+
+    def _p5_slices(self, positions):
+        ends = self.split.right[positions]
+        starts = np.maximum(self.split.left[positions], ends - self.cfg["max_history"])
+        histories = [self.p5_mapped_items[s:e] for s, e in zip(starts.tolist(), ends.tolist())]
+        return histories, self.p5_mapped_items[positions]
 
     def prepare_training(self):
         split = self.split
@@ -99,10 +121,22 @@ class Task:
         valid = indices < end[:, None]
         items = np.where(valid, self.split.item[np.where(valid, indices, 0)], 0)
         tokens = self.tokens[items].reshape(len(positions), -1)
-        return torch.from_numpy(tokens).to(self.device, non_blocking=True)
+        return self._to_device(torch.from_numpy(tokens) if self._pin else
+                               torch.from_numpy(tokens).to(self.device, non_blocking=True))
+
+    def _validation_batch_size(self):
+        size = self.cfg["batch_size"]
+        if not self.colab:
+            return size
+        vram = self._vram_gb()
+        if self.method == "tiger":
+            return max(size, 2048 if vram >= 20 else 1024)
+        if self.method == "p5":
+            return max(size, 256 if vram >= 20 else 128)
+        return max(size, 512)
 
     def batches(self, training, rng):
-        size = self.cfg["batch_size"]
+        size = self.cfg["batch_size"] if training else self._validation_batch_size()
         if training and self.method == "gru4rec":
             yield from session_batches(self.split, self.train, size, rng)
             return
@@ -113,8 +147,9 @@ class Task:
         elif training:
             positions = self.train.copy()
             np.random.default_rng(rng.getrandbits(64)).shuffle(positions)
+        vectorized = self.method == "tiger" or (self.colab and self.method == "p5")
         for group in groups(positions, size):
-            yield group if self.method == "tiger" else list(self._examples(group))
+            yield group if vectorized else list(self._examples(group))
 
     def loss(self, batch, training, rng, hidden):
         model = self.model
@@ -123,20 +158,27 @@ class Task:
             target = np.empty((len(batch), self.catalog.hierarchies + 2), dtype=np.int64)
             target[:, 0], target[:, -1] = tiger.BOS_TOKEN, tiger.EOS_TOKEN
             target[:, 1:-1] = self.tokens[self.split.item[batch]]
-            tokens = torch.from_numpy(target).to(self.device, non_blocking=True)
+            tokens = (self._to_device(torch.from_numpy(target)) if self._pin else
+                      torch.from_numpy(target).to(self.device, non_blocking=True))
             logits = model(source, tokens[:, :-1])
             return F.cross_entropy(logits.float().flatten(0, 1), tokens[:, 1:].flatten()), None
+        if self.method == "p5" and self.colab and not isinstance(batch[0], tuple):
+            histories, targets = self._p5_slices(batch)
+            tensors = self.p5_fast.collate(histories, targets,
+                                           train_pool=self.pool if training else None, rng=rng)
+            return model.loss(*(self._to_device(t) for t in tensors)), None
         histories, targets, users = zip(*batch)
         if self.method == "p5":
-            tensors = model.tokens.collate(histories, targets,
-                                           train_pool=self.pool if training else None, rng=rng)
-            return model.loss(*(t.to(self.device) for t in tensors)), None
-        source, labels = (t.to(self.device) for t in collate_ids(histories, targets))
+            collate_fn = self.p5_fast.collate if self.colab else model.tokens.collate
+            tensors = collate_fn(histories, targets,
+                                 train_pool=self.pool if training else None, rng=rng)
+            return model.loss(*(self._to_device(t) for t in tensors)), None
+        source, labels = (self._to_device(t) for t in collate_ids(histories, targets))
         if not training:
             scores = model.all_scores(model.encode(source))
             return F.cross_entropy(scores, labels - 1), None
         if self.method == "sasrec":
-            negatives = self.sampler.draw(users, self.cfg["negatives"], rng).to(self.device)
+            negatives = self._to_device(self.sampler.draw(users, self.cfg["negatives"], rng))
             return model.sasrec_loss(model.encode(source), labels, negatives), None
         # GRU batches provide parent rows instead of user indices.
         states, hidden = model.session_step(source, users, hidden)
@@ -148,13 +190,39 @@ class Task:
         k = max(self.cfg["ks"])
         if self.method == "tiger":
             width = self.cfg["beam_size"]
-            size = min(self.cfg["batch_size"], max(1, 4096 // width))
+            if self.colab:
+                vram = self._vram_gb()
+                budget = 32768 if vram >= 20 else (16384 if vram > 0 else 8192)
+                size = max(self.cfg["batch_size"], max(1, budget // width))
+            else:
+                size = min(self.cfg["batch_size"], max(1, 4096 // width))
             print(f"Predicting {len(positions)} queries, batch_size={size}, beam_size={width}", flush=True)
             start = last = time.monotonic()
             search = tiger.BeamSearch(self.catalog, self.device)
             count = 0
             for group in groups(positions, size):
                 yield from search.rank(self.model, self.tiger_source(group), width, k)
+                count += len(group)
+                now = time.monotonic()
+                if now - last >= 60 or count == len(positions):
+                    print(f"Predicted {count}/{len(positions)}  seconds={now-start:.1f}  "
+                          f"queries/s={count / max(now-start, 1e-6):.1f}", flush=True)
+                    last = now
+            return
+        if self.method == "p5" and self.colab:
+            width = self.cfg["beam_size"]
+            vram = self._vram_gb()
+            budget = 8192 if vram >= 20 else (4096 if vram > 0 else 2048)
+            size = max(self.cfg["batch_size"], max(1, budget // width))
+            print(f"Predicting {len(positions)} queries, batch_size={size}, beam_size={width}", flush=True)
+            start = last = time.monotonic()
+            count = 0
+            for group in groups(positions, size):
+                histories, _ = self._p5_slices(group)
+                source, = self.p5_fast.collate(histories)
+                ranked = self.model.rank_batched(self._to_device(source), k, width)
+                for row in ranked:
+                    yield [self.tracks[item - 1] for item, _ in row]
                 count += len(group)
                 now = time.monotonic()
                 if now - last >= 60 or count == len(positions):
@@ -169,6 +237,6 @@ class Task:
                 ranked = self.model.rank(source.to(self.device), k, self.cfg["beam_size"])
             else:
                 source, = collate_ids(histories)
-                ranked = self.model.rank(source.to(self.device), k)
+                ranked = self.model.rank(self._to_device(source), k)
             for row in ranked:
                 yield [self.tracks[item - 1] for item, _ in row]

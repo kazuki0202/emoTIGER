@@ -16,7 +16,7 @@ def query(split, pos):
             "history_length": int(split.right[pos] - split.left[pos])}
 
 
-def metrics(ranks, users, ks):
+def metrics(ranks, users, ks, covered, catalogue_size):
     n = sum(ranks.values())
     out = {"users": users, "queries": n}
     for k in ks:
@@ -24,6 +24,7 @@ def metrics(ranks, users, ks):
         gain = sum(count / math.log2(rank + 1) for rank, count in ranks.items() if rank <= k)
         out[f"Recall@{k}"] = hits / n if n else None
         out[f"NDCG@{k}"] = gain / n if n else None
+        out[f"CatalogCoverage@{k}"] = len(covered[k]) / catalogue_size if n and catalogue_size else None
     return out
 
 
@@ -34,6 +35,8 @@ def score_by_history(split, positions, predictions, ks, minimums):
     groups = ("existing", "new")
     ranks = {m: {g: Counter() for g in groups} for m in minimums}
     users = {m: {g: set() for g in groups} for m in minimums}
+    covered = {minimum: {group: {cutoff: set() for cutoff in ks} for group in groups}
+               for minimum in minimums}
     size = min(max(ks), len(tracks))
     for pos, row in zip_longest(positions, predictions):
         if pos is None or row is None or any(row.get(k) != v for k, v in query(split, pos).items()):
@@ -49,13 +52,18 @@ def score_by_history(split, positions, predictions, ks, minimums):
             if row["history_length"] >= minimum:
                 ranks[minimum][group][rank] += 1
                 users[minimum][group].add(user)
+                for cutoff in ks:
+                    covered[minimum][group][cutoff].update(candidates[:cutoff])
 
     results = {}
     for m in minimums:
         overall = ranks[m]["existing"] + ranks[m]["new"]
+        overall_covered = {cutoff: covered[m]["existing"][cutoff] | covered[m]["new"][cutoff]
+                           for cutoff in ks}
         results[m] = {
-            **metrics(overall, sum(len(users[m][g]) for g in groups), ks),
-            "user_groups": {g: metrics(ranks[m][g], len(users[m][g]), ks) for g in groups},
+            **metrics(overall, sum(len(users[m][g]) for g in groups), ks, overall_covered, len(tracks)),
+            "user_groups": {group: metrics(ranks[m][group], len(users[m][group]), ks,
+                                           covered[m][group], len(tracks)) for group in groups},
         }
     return results
 
@@ -64,10 +72,11 @@ def score(split, positions, predictions, ks):
     return score_by_history(split, positions, predictions, ks, [1])[1]
 
 
-def test_model(folder, identity, method, cfg, split, catalog, device, minimum, predict_only=False):
+def test_model(folder, identity, method, cfg, split, catalog, device, minimum, predict_only=False,
+               *, colab=False):
     def rank(positions):
         state = load_checkpoint(folder / "best.pt", identity)
-        task = Task(method, cfg, split, catalog, device, state.get("p5_config"))
+        task = Task(method, cfg, split, catalog, device, state.get("p5_config"), colab=colab)
         task.model.load_state_dict(state["model"])
         return task.rank(positions)
 

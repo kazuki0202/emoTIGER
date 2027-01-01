@@ -9,3 +9,4 @@ output/
 old/
 *.pt
 nohup.out
+colab_inputs.zip

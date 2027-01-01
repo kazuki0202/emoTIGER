@@ -54,6 +54,8 @@ train・validation・test は、同じセッションに先行曲が1曲以上�
 
 各モデルの `predictions.jsonl` に全件を保存します。次の例では、1・5・10曲以上の評価を行った後、同じ予測を使って7曲以上の結果を追加します。各予測を1件として平均します。
 
+評価には Recall@K・NDCG@K に加え、`CatalogCoverage@K`（対象予測の上位 K 曲に登場した異なる曲数 ÷ 全候補曲数）を保存します。Coverage は予測ごとの平均ではなく、履歴長別・ユーザー群別に推薦曲の和集合から計算します。作成済みの予測にも `evaluate` で追加でき、TIGER の一括比較 CSV にも出力します。
+
 ```cmd
 python main.py check -c history10
 python main.py run -c history10
@@ -116,6 +118,31 @@ sweep:
 ```
 
 各条件で validation loss が最小のモデルを選び、同じ test 全件の予測から Recall・NDCG を計算します。`comparison.csv` は条件が完了するたびに更新されます。`delta_Recall@10` などの列は、同じ `min_history` における先頭条件との差です。例えば `0.012` は1.2ポイントの向上を表します。各条件の `tiger\run.log` には学習秒数、検証秒数、予測の進捗と毎秒の処理件数が出ます。[実験条件](docs/実験条件.md#tiger-の一括比較) に再開と再評価の手順をまとめています。
+
+## Google Colab 専用モードで高速に学習する
+
+研究室サーバーと同じ分割・候補曲・バッチサイズ・評価指標・チェックポイント互換性を保ったまま、Colab の GPU（L4 / A100 / T4）向けに実行処理を高速化する `--colab` モードを用意しています。通常実行（`--colab` なし）の挙動は変わりません。
+
+- **CUDA TF32 と cuDNN 自動最適化**　L4 / A100 で FP32 学習・全件検証・ビーム探索の行列演算に Tensor Core を使用します。
+- **P5 の高速前処理とバッチ化ビーム探索**　曲コードのトークン配列を事前計算し、KV キャッシュ付きの複数クエリ一括ビーム探索で test 全件予測を高速化します。
+- **検証・予測バッチの自動拡大**　GPU メモリ容量に応じて validation と TIGER・P5 のビーム探索の同時処理件数を引き上げます。
+
+初回のみ、手元の `cmd.exe` で学習に必要な入力データを ZIP にまとめ、Google Drive の `マイドライブ/emoTIGER/colab_inputs.zip` に配置します。
+
+```cmd
+cd /d "C:\Users\kazuk\lab\emoTIGER"
+tar -a -c -f "colab_inputs.zip" "data\music4all" "data\sequences" "output\semantic_ids"
+```
+
+Colab では [colab_train.ipynb](colab_train.ipynb) を開いて上から実行するか、通常のコマンドに `--colab` を付けます。
+
+```cmd
+python main.py check -c history10 --colab
+python main.py run -c history10 --colab
+python main.py run -c tiger_sweep --jobs 2 --colab
+```
+
+Google Drive の `recommendations` に保存された学習済みモデルと予測は、手元の PC や研究室サーバーにコピーして `--colab` なしでそのまま再開・再評価・学習曲線表示に使えます。
 
 ## 学習曲線を見る
 

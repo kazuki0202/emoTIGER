@@ -11,7 +11,7 @@ import numpy as np
 import torch
 
 from script.common import config, digest, records
-from script.evaluation import query, score
+from script.evaluation import query, score, score_by_history
 from script.experiment import execute
 from script.history import Split, prepare
 from script.models import tiger
@@ -125,6 +125,34 @@ class HistoryTest(Fixture):
         self.assertEqual(len({tuple(r["codes"]) for r in rows}), 4)
         self.assertEqual([r["codes"][-1] for r in rows], [0, 1, 0, 1])
 
+    def test_catalogue_coverage_uses_unique_top_k_tracks_and_history_subsets(self):
+        positions = self.split.targets("test")
+        rankings = [["A", "B"], ["B", "C"], ["A", "B"], ["C", "D"], ["C", "A"]]
+        predictions = [{**query(self.split, position), "recommendations": ranking}
+                       for position, ranking in zip(positions, rankings)]
+        self.split.settings["max_history"] = 1
+        results = score_by_history(self.split, positions, predictions, [1, 2], [1, 2, 3, 4])
+        self.assertEqual(results[1]["CatalogCoverage@1"], 3 / 4)
+        self.assertEqual(results[1]["CatalogCoverage@2"], 1)
+        self.assertEqual(results[2]["CatalogCoverage@2"], 3 / 4)
+        self.assertEqual(results[3]["CatalogCoverage@1"], 1 / 4)
+        self.assertEqual(results[3]["CatalogCoverage@2"], 2 / 4)
+        self.assertEqual(results[1]["user_groups"]["existing"]["CatalogCoverage@2"], 3 / 4)
+        self.assertEqual(results[1]["user_groups"]["new"]["CatalogCoverage@2"], 3 / 4)
+        self.assertIsNone(results[3]["user_groups"]["new"]["CatalogCoverage@2"])
+        self.assertIsNone(results[4]["CatalogCoverage@2"])
+        predictions[0]["recommendations"] = ["A", "A"]
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            score_by_history(self.split, positions, predictions, [1, 2], [3])
+
+    def test_catalogue_coverage_clips_top_k_to_catalogue_size(self):
+        positions = self.split.targets("test")
+        predictions = [{**query(self.split, position), "recommendations": list("ABCD")}
+                       for position in positions]
+        result = score(self.split, positions, predictions, [1, 10])
+        self.assertEqual(result["CatalogCoverage@1"], 1 / 4)
+        self.assertEqual(result["CatalogCoverage@10"], 1)
+
 
 def tiny_p5(model_name, revision, item_count):
     from transformers import T5Config, T5ForConditionalGeneration
@@ -158,6 +186,14 @@ class TrainingTest(Fixture):
         self.assertEqual(all_rows["queries"], 5)
         self.assertEqual(list(folder.rglob("predictions.jsonl")), [predictions])
         self.assertEqual(json.loads((folder / "predictions.json").read_text())["settings"]["min_history"], 1)
+        rows = list(records(predictions))
+        saved = json.loads((folder / "min2" / "evaluation.json").read_text(encoding="utf-8"))
+        for cutoff in cfg["ks"]:
+            covered = {track for row in rows if row["history_length"] >= 2
+                       for track in row["recommendations"][:cutoff]}
+            self.assertEqual(result[f"CatalogCoverage@{cutoff}"], len(covered) / len(self.split.tracks))
+            self.assertEqual(saved[f"CatalogCoverage@{cutoff}"], result[f"CatalogCoverage@{cutoff}"])
+            self.assertIn(f"CatalogCoverage@{cutoff}", all_rows)
         self.assertEqual(execute("train", method, cfg, folder, self.data)["epochs"], 1)
         first = json.loads((folder / "training.json").read_text())["history"]
         cfg["epochs"] = 2

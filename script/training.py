@@ -68,7 +68,7 @@ def previous_losses(path, identity, epoch):
     return [{"epoch": n, "validation_loss": value} for n, value in values.items()]
 
 
-def train(folder, identity, method, cfg, split, catalog, device):
+def train(folder, identity, method, cfg, split, catalog, device, *, colab=False):
     latest = folder / "last.pt"
     best = folder / "best.pt"
     stopping = EarlyStopping(cfg["epochs"], cfg["patience"])
@@ -87,7 +87,8 @@ def train(folder, identity, method, cfg, split, catalog, device):
     summary = folder / "training.json"
     history = previous_losses(summary, identity, epoch)
     torch.manual_seed(cfg["seed"])
-    task = Task(method, cfg, split, catalog, device, saved.get("p5_config") if saved else None)
+    task = Task(method, cfg, split, catalog, device, saved.get("p5_config") if saved else None,
+                colab=colab)
     task.prepare_training()
     model = task.model
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"],
